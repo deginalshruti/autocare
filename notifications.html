@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Notifications | AutoCare</title>
+    <link rel="icon" type="image/webp" href="logo.webp">
+    <link rel="stylesheet" href="./autocare.css">
+    <script src="./autocare.js" defer></script>
+</head>
+<body>
+    <div id="ac-site-header"></div>
+    <main class="ac-page">
+        <div class="ac-container" style="max-width:900px;">
+            <section class="ac-hero-banner">
+                <h1>My Notifications</h1>
+                <p>View your email notifications for account activity, spare-parts orders, and service bookings.</p>
+            </section>
+            <div id="notif-alert" class="ac-alert"></div>
+            <section class="ac-card" id="notif-list">Loading notifications...</section>
+        </div>
+    </main>
+    <script>
+        document.addEventListener("DOMContentLoaded", async () => {
+            AutoCare.renderHeader("notifications");
+            const listEl = document.getElementById("notif-list");
+            if (!AutoCare.getToken()) {
+                listEl.innerHTML = `<p>Please <a href="./log.html" style="color:var(--ac-cyan);text-decoration:underline;">log in</a> to view your notifications.</p>`;
+                return;
+            }
+            async function load() {
+                try {
+                    const { notifications } = await AutoCare.api("/api/notifications");
+                    if (!notifications.length) {
+                        listEl.innerHTML = `<p style="color:var(--ac-muted);">No notifications yet.</p>`;
+                        return;
+                    }
+                    listEl.innerHTML = notifications.map(n => `
+                        <div style="padding:14px 0;border-bottom:1px solid rgba(148,163,184,0.16);display:flex;justify-content:space-between;align-items:center;gap:12px;">
+                            <div>
+                                <div style="display:flex;align-items:center;gap:8px;">
+                                    <strong>${n.title}</strong>
+                                    <span class="ac-status-pill">${n.status}</span>
+                                    ${n.isRead ? "" : `<span class="ac-badge">New</span>`}
+                                </div>
+                                <div style="font-size:12.5px;color:var(--ac-muted);margin-top:4px;">
+                                    Type: ${n.notificationType} • Ref: ${n.referenceId || "—"} • ${new Date(n.createdAt).toLocaleString()}
+                                </div>
+                            </div>
+                            ${n.isRead ? "" : `<button class="ac-btn ac-btn-outline" style="padding:5px 10px;font-size:12px;" onclick="markRead('${n.id}')">Mark Read</button>`}
+                        </div>
+                    `).join("");
+                } catch (err) {
+                    listEl.innerHTML = `<p style="color:#fca5a5;">${err.message}</p>`;
+                }
+            }
+            window.markRead = async (id) => {
+                await AutoCare.api(`/api/notifications/${id}/read`, { method: "PATCH" });
+                await load();
+            };
+            await load();
+        });
+    </script>
+</body>
+</html>

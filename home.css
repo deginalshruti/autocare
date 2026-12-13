@@ -1,0 +1,1122 @@
+/* =========================================================
+   AUTOCARE — AUTOPARTWALA-INSPIRED E-COMMERCE LAYOUT
+   Midnight Blue + Cyan + Violet + Smoky Gradient Theme
+   ========================================================= */
+
+.apw-container {
+    width: 100%;
+    max-width: 1320px;
+    margin: 0 auto;
+    padding-left: 24px;
+    padding-right: 24px;
+}
+
+/* ── 1. TOP ANNOUNCEMENT BAR ── */
+.apw-topbar {
+    background: linear-gradient(90deg, rgba(38, 217, 208, 0.92), rgba(118, 82, 214, 0.92));
+    color: #070B20;
+    font-size: 12.5px;
+    font-weight: 600;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.18);
+}
+
+.apw-topbar-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    min-height: 36px;
+    padding-top: 6px;
+    padding-bottom: 6px;
+}
+
+.apw-topbar-left,
+.apw-topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.apw-topbar-center {
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    text-align: center;
+}
+
+.apw-topbar-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    color: #070B20;
+    transition: opacity 0.2s ease;
+}
+
+.apw-topbar-link:hover {
+    opacity: 0.75;
+}
+
+/* ── 2. STICKY PRIMARY HEADER ── */
+.apw-header {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background: rgba(10, 16, 42, 0.92);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border-bottom: 1px solid rgba(38, 217, 208, 0.24);
+    box-shadow: 0 8px 32px rgba(4, 8, 24, 0.45);
+}
+
+.apw-header-main {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 18px;
+    padding-top: 12px;
+    padding-bottom: 12px;
+}
+
+.apw-logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    color: var(--white);
+    flex-shrink: 0;
+}
+
+.apw-logo img {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    object-fit: cover;
+    border: 1px solid rgba(38, 217, 208, 0.45);
+}
+
+.apw-logo span span {
+    color: var(--cyan);
+}
+
+/* Unified Pill Search Bar */
+.apw-search-pill {
+    flex: 1;
+    min-width: 280px;
+    display: flex;
+    align-items: center;
+    background: rgba(16, 24, 58, 0.9);
+    border: 1px solid rgba(110, 175, 255, 0.28);
+    border-radius: 999px;
+    padding: 5px;
+    gap: 6px;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+.apw-search-cat {
+    height: 42px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--light);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    padding: 0 14px;
+    font-size: 13px;
+    font-weight: 600;
+    outline: none;
+    cursor: pointer;
+}
+
+.apw-search-cat option {
+    background: #0D1430;
+    color: #FFFFFF;
+}
+
+.apw-search-input {
+    flex: 1;
+    height: 42px;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: var(--white);
+    font-size: 14px;
+    padding: 0 10px;
+}
+
+.apw-search-input::placeholder {
+    color: rgba(182, 198, 228, 0.65);
+}
+
+.apw-search-btn {
+    height: 42px;
+    padding: 0 20px;
+    border-radius: 999px;
+    border: none;
+    background: linear-gradient(135deg, var(--cyan), #1AB8B0);
+    color: #070B20;
+    font-size: 13.5px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    cursor: pointer;
+    transition: transform 0.15s ease, box-shadow 0.2s ease;
+}
+
+.apw-search-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 18px rgba(38, 217, 208, 0.35);
+}
+
+/* Bike Fitment Pill */
+.apw-bike-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    max-width: 225px;
+    padding: 6px 14px 6px 8px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(38, 217, 208, 0.32);
+    color: var(--white);
+    cursor: pointer;
+    transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.apw-bike-pill:hover {
+    background: rgba(38, 217, 208, 0.14);
+    border-color: var(--cyan);
+}
+
+.apw-bike-pill-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, var(--cyan), var(--violet));
+    color: #070B20;
+    display: grid;
+    place-items: center;
+    font-size: 16px;
+    flex-shrink: 0;
+}
+
+.apw-bike-pill-text {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.15;
+    text-align: left;
+}
+
+.apw-bike-pill-text small {
+    font-size: 9.5px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--cyan);
+    font-weight: 700;
+}
+
+.apw-bike-pill-text strong {
+    font-size: 12.5px;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 140px;
+}
+
+/* Account & Cart */
+.apw-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+}
+
+.apw-icon-link {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--light);
+    position: relative;
+    transition: color 0.2s ease;
+}
+
+.apw-icon-link:hover {
+    color: var(--cyan);
+}
+
+.apw-cart-badge {
+    position: absolute;
+    top: -6px;
+    right: -10px;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: 999px;
+    background: var(--magenta);
+    color: #fff;
+    font-size: 10.5px;
+    font-weight: 800;
+    display: grid;
+    place-items: center;
+}
+
+/* Row 2 — Secondary Collection Navigation Bar */
+.apw-subnav {
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    background: rgba(8, 13, 36, 0.55);
+}
+
+.apw-subnav-inner {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    overflow-x: auto;
+    padding-top: 9px;
+    padding-bottom: 9px;
+    scrollbar-width: none;
+}
+
+.apw-subnav-inner::-webkit-scrollbar {
+    display: none;
+}
+
+.apw-subnav-inner a {
+    font-size: 13px;
+    color: var(--muted);
+    white-space: nowrap;
+    transition: color 0.2s ease;
+}
+
+.apw-subnav-inner a:hover,
+.apw-subnav-inner a.is-bold {
+    color: var(--cyan);
+}
+
+.apw-subnav-inner a.is-bold {
+    font-weight: 700;
+}
+
+/* ── 3. HERO SECTION ── */
+.apw-hero {
+    position: relative;
+    min-height: 590px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    background: #070B20;
+    border-bottom: 1px solid rgba(110, 175, 255, 0.18);
+}
+
+.apw-hero-bg {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+}
+
+.apw-hero-bg img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0.36;
+    filter: saturate(1.15) contrast(1.05);
+}
+
+.apw-hero-scrim {
+    position: absolute;
+    inset: 0;
+    background:
+        radial-gradient(circle at 50% 45%, rgba(16, 26, 57, 0.45), rgba(7, 11, 32, 0.92)),
+        linear-gradient(180deg, rgba(7, 11, 32, 0.35) 0%, rgba(7, 11, 32, 0.85) 100%);
+}
+
+.apw-hero-content {
+    position: relative;
+    z-index: 2;
+    text-align: center;
+    padding: 56px 24px 64px;
+    max-width: 960px;
+    margin: 0 auto;
+}
+
+.apw-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 16px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(38, 217, 208, 0.32);
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--light);
+    margin-bottom: 18px;
+}
+
+.apw-hero-title {
+    font-size: clamp(2.1rem, 4.6vw, 3.6rem);
+    font-weight: 900;
+    line-height: 1.08;
+    letter-spacing: -0.01em;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+}
+
+.apw-hero-title .highlight {
+    background: linear-gradient(90deg, var(--cyan), #7CF7EF);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.apw-hero-sub {
+    font-size: 16.5px;
+    color: var(--muted);
+    max-width: 620px;
+    margin: 0 auto 28px;
+}
+
+/* 3-Step Vehicle Selector Card */
+.apw-selector-card {
+    background: rgba(13, 20, 48, 0.82);
+    backdrop-filter: blur(18px);
+    border: 1px solid rgba(38, 217, 208, 0.32);
+    border-radius: 22px;
+    padding: 14px;
+    box-shadow: 0 22px 55px rgba(4, 8, 24, 0.6);
+    text-align: left;
+}
+
+.apw-selector-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--light);
+    padding: 2px 6px 12px;
+}
+
+.apw-selector-head span.badge-dot {
+    width: 24px;
+    height: 24px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, var(--cyan), var(--violet));
+    color: #070B20;
+    display: grid;
+    place-items: center;
+    font-size: 13px;
+}
+
+.apw-selector-bar {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr auto;
+    gap: 10px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 16px;
+    padding: 8px;
+}
+
+.apw-selector-bar select {
+    height: 46px;
+    border-radius: 12px;
+    border: 1px solid rgba(110, 175, 255, 0.25);
+    background: #0D1430;
+    color: var(--white);
+    padding: 0 14px;
+    font-size: 14px;
+    font-weight: 500;
+    outline: none;
+    cursor: pointer;
+}
+
+.apw-selector-bar select:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.apw-selector-submit {
+    height: 46px;
+    padding: 0 24px;
+    border-radius: 12px;
+    border: none;
+    background: linear-gradient(135deg, var(--cyan), var(--violet));
+    color: #FFFFFF;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: transform 0.15s ease, opacity 0.2s ease;
+}
+
+.apw-selector-submit:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.apw-selector-submit:not(:disabled):hover {
+    transform: translateY(-1px);
+}
+
+.apw-hero-trust {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 22px;
+    margin-top: 20px;
+    font-size: 13.5px;
+    color: var(--light);
+}
+
+.apw-hero-trust span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.apw-hero-trust i,
+.apw-hero-trust .check {
+    color: var(--cyan);
+    font-weight: 800;
+    font-style: normal;
+}
+
+/* ── 4. SHARED SECTION RHYTHM & HEADERS ── */
+.apw-section {
+    padding-top: 44px;
+}
+
+.apw-section-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 18px;
+}
+
+.apw-kicker {
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--cyan);
+    margin-bottom: 4px;
+}
+
+.apw-h2 {
+    font-size: clamp(1.35rem, 2.2vw, 1.75rem);
+    font-weight: 800;
+    color: var(--white);
+    line-height: 1.2;
+}
+
+.apw-accent-bar {
+    width: 48px;
+    height: 4px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--cyan), var(--magenta));
+    margin: 8px 0 6px;
+}
+
+.apw-sub {
+    font-size: 14px;
+    color: var(--muted);
+}
+
+.apw-more-link {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--cyan);
+    white-space: nowrap;
+}
+
+.apw-more-link:hover {
+    text-decoration: underline;
+}
+
+/* Glass Card Surface */
+.apw-card {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 22px;
+    backdrop-filter: blur(14px);
+    transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.apw-card:hover {
+    transform: translateY(-3px);
+    border-color: rgba(38, 217, 208, 0.45);
+    box-shadow: 0 14px 32px rgba(4, 8, 24, 0.45);
+}
+
+/* ── 5. QUICK CATEGORY ICON RAIL ── */
+.apw-cat-rail {
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 20px;
+    overflow-x: auto;
+    padding: 24px 0 8px;
+    scrollbar-width: none;
+}
+
+.apw-cat-rail::-webkit-scrollbar {
+    display: none;
+}
+
+.apw-cat-rail-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    min-width: 84px;
+    text-align: center;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--light);
+    transition: color 0.2s ease;
+}
+
+.apw-cat-rail-item:hover {
+    color: var(--cyan);
+}
+
+.apw-cat-rail-circle {
+    width: 56px;
+    height: 56px;
+    border-radius: 999px;
+    background: rgba(16, 24, 58, 0.85);
+    border: 1px solid rgba(110, 175, 255, 0.28);
+    display: grid;
+    place-items: center;
+    font-size: 22px;
+    box-shadow: 0 6px 18px rgba(4, 8, 24, 0.35);
+    transition: border-color 0.2s ease, transform 0.2s ease;
+}
+
+.apw-cat-rail-item:hover .apw-cat-rail-circle {
+    border-color: var(--cyan);
+    transform: translateY(-2px);
+}
+
+/* ── 6. GRIDS (4-col, 3-col, 2-col) ── */
+.apw-grid-4 {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.apw-grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.apw-grid-2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+}
+
+/* Brand Filter Chips */
+.apw-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.apw-chip {
+    padding: 7px 14px;
+    border-radius: 999px;
+    border: 1px solid var(--card-border);
+    background: rgba(13, 20, 48, 0.72);
+    color: var(--light);
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.apw-chip.is-active,
+.apw-chip:hover {
+    background: linear-gradient(135deg, var(--cyan), var(--violet));
+    color: #FFFFFF;
+    border-color: transparent;
+}
+
+/* Bike Model Card */
+.apw-bike-card {
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+
+.apw-bike-thumb {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    background: radial-gradient(circle at 50% 45%, rgba(38, 217, 208, 0.18), rgba(10, 16, 42, 0.9));
+    overflow: hidden;
+}
+
+.apw-bike-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.apw-bike-type {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(8, 13, 36, 0.82);
+    border: 1px solid rgba(38, 217, 208, 0.35);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: var(--cyan);
+}
+
+.apw-bike-body {
+    padding: 14px 16px 16px;
+}
+
+.apw-bike-brand {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+}
+
+.apw-bike-name {
+    font-size: 15.5px;
+    font-weight: 700;
+    margin: 3px 0 8px;
+    color: var(--white);
+}
+
+.apw-bike-link {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--cyan);
+}
+
+/* Category Card */
+.apw-cat-card {
+    padding: 18px;
+}
+
+.apw-cat-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 999px;
+    background: rgba(38, 217, 208, 0.14);
+    border: 1px solid rgba(38, 217, 208, 0.3);
+    display: grid;
+    place-items: center;
+    font-size: 20px;
+    margin-bottom: 12px;
+}
+
+.apw-cat-card h3 {
+    font-size: 15.5px;
+    font-weight: 700;
+    margin-bottom: 8px;
+}
+
+.apw-cat-sublinks {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 12.5px;
+    color: var(--muted);
+}
+
+.apw-cat-sublinks a:hover {
+    color: var(--cyan);
+}
+
+/* Trust Value Bar */
+.apw-trust-strip {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+    padding: 18px 22px;
+    margin-bottom: 18px;
+}
+
+.apw-trust-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.apw-trust-item .ico {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background: rgba(38, 217, 208, 0.14);
+    border: 1px solid rgba(38, 217, 208, 0.28);
+    display: grid;
+    place-items: center;
+    font-size: 18px;
+    flex-shrink: 0;
+}
+
+.apw-trust-item strong {
+    display: block;
+    font-size: 14px;
+    color: var(--white);
+}
+
+.apw-trust-item span {
+    font-size: 12px;
+    color: var(--muted);
+}
+
+/* Dark Photo Promo Cards */
+.apw-promo-card {
+    position: relative;
+    border-radius: 26px;
+    overflow: hidden;
+    min-height: 220px;
+    padding: 28px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    border: 1px solid rgba(110, 175, 255, 0.24);
+    background: #0A102A;
+}
+
+.apw-promo-card img.bg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0.35;
+}
+
+.apw-promo-card::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(8, 13, 36, 0.25) 0%, rgba(8, 13, 36, 0.92) 100%);
+}
+
+.apw-promo-inner {
+    position: relative;
+    z-index: 2;
+}
+
+.apw-promo-pill {
+    display: inline-block;
+    padding: 9px 18px;
+    border-radius: 999px;
+    background: var(--white);
+    color: #070B20;
+    font-size: 13px;
+    font-weight: 700;
+    margin-top: 14px;
+}
+
+/* 3-Col Tall Featured Cards */
+.apw-featured-tall {
+    min-height: 360px;
+}
+
+.apw-featured-bullets {
+    list-style: none;
+    margin: 10px 0 4px;
+    font-size: 13px;
+    color: var(--light);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+/* Brand Marquee */
+.apw-marquee-wrap {
+    overflow: hidden;
+    width: 100%;
+    padding: 8px 0;
+}
+
+.apw-marquee-track {
+    display: flex;
+    gap: 14px;
+    width: max-content;
+    animation: apwMarquee 32s linear infinite;
+}
+
+.apw-brand-pill {
+    height: 48px;
+    padding: 0 22px;
+    border-radius: 999px;
+    background: rgba(13, 20, 48, 0.85);
+    border: 1px solid rgba(110, 175, 255, 0.25);
+    display: inline-flex;
+    align-items: center;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--light);
+    white-space: nowrap;
+}
+
+@keyframes apwMarquee {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+}
+
+/* Mid-Page Banners */
+.apw-banner {
+    position: relative;
+    border-radius: 26px;
+    padding: 34px 36px;
+    background: linear-gradient(135deg, rgba(18, 59, 112, 0.72), rgba(118, 82, 214, 0.45));
+    border: 1px solid rgba(38, 217, 208, 0.3);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+}
+
+/* Interactive Motorcycle Diagram */
+.apw-diagram-box {
+    padding: 36px 28px;
+    border-radius: 30px;
+    text-align: center;
+}
+
+.apw-hotspot-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 22px;
+}
+
+.apw-hotspot-pill {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px 14px;
+    border-radius: 16px;
+    background: rgba(16, 24, 58, 0.9);
+    border: 1px solid rgba(110, 175, 255, 0.25);
+    font-size: 13px;
+    font-weight: 600;
+    transition: border-color 0.2s ease, transform 0.2s ease;
+}
+
+.apw-hotspot-pill:hover {
+    border-color: var(--cyan);
+    transform: translateY(-2px);
+}
+
+/* Price List Row Cards */
+.apw-price-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 18px;
+    border-radius: 16px;
+}
+
+/* Insure Your Ride Asymmetric Split */
+.apw-insure-split {
+    display: grid;
+    grid-template-columns: 1.25fr 1fr;
+    gap: 18px;
+}
+
+.apw-insure-tiles {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    margin: 18px 0;
+}
+
+.apw-insure-tile {
+    padding: 12px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+/* Budget Cards */
+.apw-budget-card {
+    border-radius: 26px;
+    padding: 24px;
+    min-height: 210px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+}
+
+.apw-budget-1 { background: linear-gradient(135deg, rgba(38, 217, 208, 0.28), rgba(16, 24, 58, 0.9)); }
+.apw-budget-2 { background: linear-gradient(135deg, rgba(38, 217, 165, 0.28), rgba(16, 24, 58, 0.9)); }
+.apw-budget-3 { background: linear-gradient(135deg, rgba(228, 91, 156, 0.28), rgba(16, 24, 58, 0.9)); }
+.apw-budget-4 { background: linear-gradient(135deg, rgba(118, 82, 214, 0.34), rgba(16, 24, 58, 0.9)); }
+
+/* Ideas Masonry */
+.apw-ideas-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.apw-idea-card {
+    overflow: hidden;
+    border-radius: 22px;
+}
+
+.apw-idea-card img {
+    width: 100%;
+    height: 150px;
+    object-fit: cover;
+}
+
+.apw-idea-body {
+    padding: 14px 16px 16px;
+}
+
+/* FAQ Accordion */
+.apw-faq-box {
+    padding: 8px 24px;
+    border-radius: 24px;
+}
+
+.apw-faq-box details {
+    padding: 16px 0;
+    border-bottom: 1px solid rgba(110, 175, 255, 0.16);
+}
+
+.apw-faq-box details:last-child {
+    border-bottom: none;
+}
+
+.apw-faq-box summary {
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    list-style: none;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.apw-faq-box summary::after {
+    content: "+";
+    color: var(--cyan);
+    font-size: 20px;
+}
+
+.apw-faq-box details[open] summary::after {
+    content: "−";
+}
+
+.apw-faq-box details p {
+    margin-top: 10px;
+    font-size: 13.5px;
+    color: var(--muted);
+    line-height: 1.6;
+}
+
+/* ── 7. FOOTER (5-Column) ── */
+.apw-footer {
+    margin-top: 64px;
+    background: rgba(6, 10, 28, 0.95);
+    border-top: 1px solid rgba(38, 217, 208, 0.22);
+    color: var(--muted);
+    font-size: 13.5px;
+}
+
+.apw-footer-grid {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr 1fr 1fr 1fr;
+    gap: 28px;
+    padding: 48px 0 36px;
+}
+
+.apw-footer h4 {
+    color: var(--white);
+    font-size: 14px;
+    font-weight: 700;
+    margin-bottom: 14px;
+}
+
+.apw-footer ul {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.apw-footer a:hover {
+    color: var(--cyan);
+}
+
+.apw-footer-bottom {
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    padding: 18px 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 12.5px;
+}
+
+.apw-cod-pill {
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: var(--white);
+    color: #070B20;
+    font-weight: 800;
+    font-size: 11px;
+}
+
+/* ── RESPONSIVE ── */
+@media (max-width: 1024px) {
+    .apw-grid-4,
+    .apw-ideas-grid,
+    .apw-trust-strip {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .apw-grid-3,
+    .apw-hotspot-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .apw-insure-split,
+    .apw-footer-grid {
+        grid-template-columns: 1fr;
+    }
+    .apw-selector-bar {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 640px) {
+    .apw-topbar-center {
+        display: none;
+    }
+    .apw-grid-4,
+    .apw-grid-3,
+    .apw-grid-2,
+    .apw-ideas-grid,
+    .apw-trust-strip,
+    .apw-hotspot-grid {
+        grid-template-columns: 1fr;
+    }
+}

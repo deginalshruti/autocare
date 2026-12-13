@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Spare Parts &amp; Cart | AutoCare</title>
+    <link rel="icon" type="image/webp" href="logo.webp">
+    <link rel="stylesheet" href="./autocare.css">
+    <script src="./autocare.js" defer></script>
+</head>
+<body>
+    <div id="ac-site-header"></div>
+
+    <main class="ac-page">
+        <div class="ac-container">
+            <section class="ac-hero-banner">
+                <h1>Genuine Motorcycle Spare Parts</h1>
+                <p>Select your motorcycle brand and model to see compatible spare parts, inspect details, add to cart, and checkout.</p>
+            </section>
+
+            <!-- EAUTO-STYLE BRAND & MODEL BROWSER -->
+            <section class="ac-card" style="margin-bottom:24px;">
+                <h2 style="font-size:1.1rem;margin-bottom:12px;">Browse by Motorcycle Brand &amp; Model</h2>
+                <div id="brand-tabs" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;"></div>
+                <div id="brand-models-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:12px;"></div>
+            </section>
+
+            <!-- FILTERS: BRAND -> MODEL -> CATEGORY -> SEARCH -->
+            <section class="ac-card" style="margin-bottom: 24px;">
+                <div class="ac-grid-3" style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));">
+                    <div class="ac-form-group" style="margin-bottom:0;">
+                        <label for="filter-brand">1. Motorcycle Brand</label>
+                        <select id="filter-brand" class="ac-select">
+                            <option value="">All Brands</option>
+                        </select>
+                    </div>
+                    <div class="ac-form-group" style="margin-bottom:0;">
+                        <label for="filter-model">2. Motorcycle Model</label>
+                        <select id="filter-model" class="ac-select">
+                            <option value="">All Models</option>
+                        </select>
+                    </div>
+                    <div class="ac-form-group" style="margin-bottom:0;">
+                        <label for="filter-category">3. Spare Part Category</label>
+                        <select id="filter-category" class="ac-select">
+                            <option value="">All Categories</option>
+                        </select>
+                    </div>
+                    <div class="ac-form-group" style="margin-bottom:0;">
+                        <label for="filter-search">4. Search Parts</label>
+                        <input id="filter-search" type="search" class="ac-input" placeholder="e.g. brake pad, chain, LED...">
+                    </div>
+                </div>
+                <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;align-items:center;">
+                    <span style="font-size:12.5px;color:var(--ac-muted);font-weight:600;">Shop by Budget:</span>
+                    <button type="button" class="ac-btn ac-btn-outline budget-pill" data-max="" data-combo="" style="padding:5px 12px;font-size:12.5px;">All Prices</button>
+                    <button type="button" class="ac-btn ac-btn-outline budget-pill" data-max="199" data-combo="" style="padding:5px 12px;font-size:12.5px;">Under ₹199</button>
+                    <button type="button" class="ac-btn ac-btn-outline budget-pill" data-max="499" data-combo="" style="padding:5px 12px;font-size:12.5px;">Under ₹499</button>
+                    <button type="button" class="ac-btn ac-btn-outline budget-pill" data-max="999" data-combo="" style="padding:5px 12px;font-size:12.5px;">Under ₹999</button>
+                    <button type="button" class="ac-btn ac-btn-outline budget-pill" data-max="" data-combo="true" style="padding:5px 12px;font-size:12.5px;">Combo Deals</button>
+                </div>
+            </section>
+
+            <div id="parts-alert" class="ac-alert"></div>
+
+            <!-- PRODUCT GRID -->
+            <section>
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+                    <h2 style="font-size:1.25rem;">Compatible Spare Parts (<span id="parts-count">0</span>)</h2>
+                    <a href="#cart" class="ac-btn ac-btn-outline">Go to Cart ↓</a>
+                </div>
+                <div id="products-grid" class="ac-grid-3"></div>
+            </section>
+
+            <!-- CART & CHECKOUT SECTION -->
+            <section id="cart" style="margin-top: 48px;">
+                <h2 style="font-size:1.4rem;margin-bottom:16px;">My Cart &amp; Checkout</h2>
+                <div class="ac-grid-2">
+                    <!-- Cart Items -->
+                    <div class="ac-card">
+                        <h3 style="margin-bottom:14px;">Cart Items</h3>
+                        <div id="cart-items-list"></div>
+                        <div style="border-top:1px solid var(--ac-border);padding-top:14px;margin-top:14px;">
+                            <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
+                                <span style="color:var(--ac-muted);">Subtotal</span>
+                                <strong id="cart-subtotal">₹0</strong>
+                            </div>
+                            <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
+                                <span style="color:var(--ac-muted);">Shipping (Free over ₹999)</span>
+                                <strong id="cart-shipping">₹0</strong>
+                            </div>
+                            <div style="display:flex;justify-content:space-between;font-size:1.15rem;margin-top:8px;">
+                                <span>Total</span>
+                                <strong id="cart-total" style="color:var(--ac-cyan);">₹0</strong>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Checkout Form -->
+                    <div class="ac-card">
+                        <h3 style="margin-bottom:14px;">Delivery &amp; Payment</h3>
+                        <div id="checkout-alert" class="ac-alert"></div>
+                        <form id="checkout-form">
+                            <div class="ac-form-group">
+                                <label for="co-name">Full Name *</label>
+                                <input id="co-name" class="ac-input" required placeholder="Enter your full name">
+                            </div>
+                            <div class="ac-grid-2" style="gap:12px;">
+                                <div class="ac-form-group">
+                                    <label for="co-email">Email</label>
+                                    <input id="co-email" type="email" class="ac-input" placeholder="you@example.com">
+                                </div>
+                                <div class="ac-form-group">
+                                    <label for="co-phone">Phone Number *</label>
+                                    <input id="co-phone" class="ac-input" required placeholder="10-digit mobile">
+                                </div>
+                            </div>
+                            <div class="ac-form-group">
+                                <label for="co-address">Delivery Address *</label>
+                                <textarea id="co-address" class="ac-textarea" rows="2" required placeholder="House/Flat, Street, City, Pincode"></textarea>
+                            </div>
+                            <div class="ac-form-group">
+                                <label for="co-payment">Payment Option *</label>
+                                <select id="co-payment" class="ac-select" required>
+                                    <option value="UPI">UPI (GPay / PhonePe / Paytm)</option>
+                                    <option value="Credit/Debit Card">Credit / Debit Card</option>
+                                    <option value="Cash on Delivery">Cash on Delivery (COD)</option>
+                                </select>
+                            </div>
+                            <button type="submit" class="ac-btn ac-btn-primary" style="width:100%;">Confirm &amp; Place Order</button>
+                        </form>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- PRODUCT DETAILS MODAL -->
+    <div id="product-modal" style="display:none;position:fixed;inset:0;z-index:100;background:rgba(4,6,18,0.82);backdrop-filter:blur(6px);align-items:center;justify-content:center;padding:20px;">
+        <div class="ac-card" style="max-width:560px;width:100%;position:relative;">
+            <button type="button" id="modal-close" class="ac-btn ac-btn-outline" style="position:absolute;top:14px;right:14px;padding:4px 10px;">✕</button>
+            <img id="modal-img" src="spare.webp" alt="" style="width:100%;height:220px;object-fit:cover;border-radius:12px;margin-bottom:14px;">
+            <span id="modal-cat" class="ac-status-pill" style="margin-bottom:8px;"></span>
+            <h2 id="modal-title" style="font-size:1.35rem;margin-bottom:6px;"></h2>
+            <p id="modal-bike" style="color:var(--ac-cyan);font-size:13px;margin-bottom:10px;"></p>
+            <p id="modal-desc" style="color:#cbd5e1;margin-bottom:14px;"></p>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+                <strong id="modal-price" style="font-size:1.4rem;color:var(--ac-pink);"></strong>
+                <span id="modal-stock" style="font-size:13px;color:var(--ac-success);"></span>
+            </div>
+            <div style="display:flex;gap:10px;align-items:center;">
+                <input id="modal-qty" type="number" min="1" max="10" value="1" class="ac-input" style="width:80px;">
+                <button type="button" id="modal-add-btn" class="ac-btn ac-btn-primary" style="flex:1;">Add to Cart</button>
+                <a id="modal-book-btn" href="./booking.html" class="ac-btn ac-btn-outline" style="flex:1;">Book Installation</a>
+            </div>
+        </div>
+    </div>
+
+    <footer class="ac-footer">
+        <div class="ac-container">AutoCare – Automobile Management System • Your Ride, Our Care</div>
+    </footer>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", async () => {
+            AutoCare.renderHeader("parts");
+
+            const brandSel = document.getElementById("filter-brand");
+            const modelSel = document.getElementById("filter-model");
+            const catSel = document.getElementById("filter-category");
+            const searchInp = document.getElementById("filter-search");
+            const grid = document.getElementById("products-grid");
+            const countEl = document.getElementById("parts-count");
+            const alertEl = document.getElementById("parts-alert");
+
+            let meta = { brands: {}, categories: [] };
+            let allProducts = [];
+            let activeProduct = null;
+
+            const params = new URLSearchParams(window.location.search);
+            const initBrand = params.get("brand") || "";
+            const initModel = params.get("model") || "";
+            const initCat = params.get("category") || "";
+            const initQ = params.get("q") || "";
+            let activeMaxPrice = params.get("maxPrice") || "";
+            let activeCombo = params.get("combo") || "";
+
+            try {
+                meta = await AutoCare.api("/api/meta");
+                const brandNames = Array.isArray(meta.brands) ? meta.brands.map(b => b.name) : Object.keys(meta.brands);
+                brandNames.forEach(b => {
+                    brandSel.innerHTML += `<option value="${b}">${b}</option>`;
+                });
+                meta.categories.forEach(c => {
+                    catSel.innerHTML += `<option value="${c}">${c}</option>`;
+                });
+
+                // Render eAuto-style Brand Tabs & Model Cards
+                const tabsEl = document.getElementById("brand-tabs");
+                const modelsGridEl = document.getElementById("brand-models-grid");
+                function renderBrandModels(selectedBrand) {
+                    tabsEl.innerHTML = brandNames.map(b => `
+                        <button type="button" class="ac-btn ${b === selectedBrand ? "ac-btn-primary" : "ac-btn-outline"}" style="padding:6px 14px;font-size:13px;" onclick="selectBrandTab('${b}')">${b}</button>
+                    `).join("");
+                    const list = (meta.motorcycles || []).filter(m => m.brand === selectedBrand);
+                    modelsGridEl.innerHTML = list.map(m => {
+                        const fb = AutoCare.bikeFallbackUrl(m.brand, m.model);
+                        return `
+                            <div class="ac-card" style="padding:10px;cursor:pointer;text-align:center;" onclick="selectBikeFilter('${m.brand}','${m.model}')">
+                                <img src="${m.image}" alt="${m.brand} ${m.model}" onerror="this.onerror=null;this.src='${fb}';" style="width:100%;height:96px;object-fit:cover;border-radius:8px;margin-bottom:8px;">
+                                <div style="font-weight:700;font-size:13px;">${m.model}</div>
+                                <div style="font-size:11.5px;color:var(--ac-muted);">${m.cc} cc</div>
+                            </div>
+                        `;
+                    }).join("");
+                }
+                window.selectBrandTab = (b) => renderBrandModels(b);
+                window.selectBikeFilter = (b, m) => {
+                    brandSel.value = b;
+                    populateModels();
+                    modelSel.value = m;
+                    loadProducts();
+                    document.getElementById("products-grid").scrollIntoView({ behavior: "smooth" });
+                };
+                renderBrandModels(initBrand || brandNames[0]);
+
+                if (initBrand) brandSel.value = initBrand;
+                populateModels();
+                if (initModel) modelSel.value = initModel;
+                if (initCat) catSel.value = initCat;
+                if (initQ) searchInp.value = initQ;
+
+                await loadProducts();
+            } catch (err) {
+                alertEl.className = "ac-alert error show";
+                alertEl.textContent = "Failed to load catalog: " + err.message;
+            }
+
+            function populateModels() {
+                const b = brandSel.value;
+                modelSel.innerHTML = `<option value="">All Models</option>`;
+                if (b && meta.motorcycles) {
+                    meta.motorcycles.filter(m => m.brand === b).forEach(m => {
+                        modelSel.innerHTML += `<option value="${m.model}">${m.model}</option>`;
+                    });
+                }
+            }
+
+            async function loadProducts() {
+                const qs = new URLSearchParams();
+                if (brandSel.value) qs.set("brand", brandSel.value);
+                if (modelSel.value) qs.set("model", modelSel.value);
+                if (catSel.value) qs.set("category", catSel.value);
+                if (searchInp.value.trim()) qs.set("q", searchInp.value.trim());
+                if (activeMaxPrice) qs.set("maxPrice", activeMaxPrice);
+                if (activeCombo) qs.set("combo", activeCombo);
+
+                const data = await AutoCare.api(`/api/products?${qs.toString()}`);
+                allProducts = data.products;
+                renderProducts();
+            }
+
+            function renderProducts() {
+                countEl.textContent = allProducts.length;
+                if (allProducts.length === 0) {
+                    grid.innerHTML = `<div class="ac-card" style="grid-column:1/-1;text-align:center;">No spare parts match your filters. Try clearing a filter.</div>`;
+                    return;
+                }
+                grid.innerHTML = allProducts.map(p => {
+                    const modelsText = (p.compatibleModels && p.compatibleModels.length) ? p.compatibleModels.join(", ") : "Universal";
+                    const yearText = p.yearRange || "2018–2026";
+                    const stockText = p.availability || (p.stock > 0 ? "In Stock" : "Out of Stock");
+                    const fallbackUrl = AutoCare.bikeFallbackUrl(p.brand, modelsText);
+                    return `
+                    <article class="ac-card" style="display:flex;flex-direction:column;justify-content:space-between;">
+                        <div>
+                            <img src="${p.image}" alt="${p.name}" onerror="this.onerror=null;this.src='${fallbackUrl}';" style="width:100%;height:160px;object-fit:cover;border-radius:10px;margin-bottom:12px;">
+                            <span class="ac-status-pill" style="margin-bottom:8px;">${p.category}</span>
+                            <h3 style="font-size:1.02rem;margin-bottom:4px;">${p.name}</h3>
+                            <p style="font-size:12.5px;color:var(--ac-cyan);margin-bottom:6px;">Fits: ${p.brand} ${modelsText} (${yearText})</p>
+                            <p style="font-size:13px;color:var(--ac-muted);margin-bottom:12px;">${p.description}</p>
+                        </div>
+                        <div>
+                            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+                                <strong style="font-size:1.15rem;color:var(--ac-pink);">₹${p.price}</strong>
+                                <span style="font-size:12px;color:var(--ac-success);">${stockText} (${p.stock})</span>
+                            </div>
+                            <div style="display:flex;gap:8px;">
+                                <a href="./product.html?id=${p.id}" class="ac-btn ac-btn-outline" style="flex:1;padding:8px;">Details</a>
+                                <button type="button" class="ac-btn ac-btn-primary" style="flex:1;padding:8px;" onclick="quickAdd('${p.id}')">Add to Cart</button>
+                            </div>
+                        </div>
+                    </article>
+                `;
+                }).join("");
+            }
+
+            window.openProductModal = function (id) {
+                const p = allProducts.find(x => x.id === id);
+                if (!p) return;
+                activeProduct = p;
+                const modelsText = (p.compatibleModels && p.compatibleModels.length) ? p.compatibleModels.join(", ") : "Universal";
+                document.getElementById("modal-img").src = p.image;
+                document.getElementById("modal-cat").textContent = p.category;
+                document.getElementById("modal-title").textContent = p.name;
+                document.getElementById("modal-bike").textContent = `Compatible with: ${p.brand} ${modelsText} (${p.yearRange || "2018–2026"})`;
+                document.getElementById("modal-desc").textContent = p.description;
+                document.getElementById("modal-price").innerHTML = `₹${p.price} ${p.mrp ? `<small style="text-decoration:line-through;color:var(--ac-muted);font-size:0.85rem;margin-left:6px;">₹${p.mrp}</small>` : ""}`;
+                document.getElementById("modal-stock").textContent = `${p.availability || "In Stock"} (${p.stock} units)`;
+                document.getElementById("modal-book-btn").href = `./booking.html?part=${encodeURIComponent(p.name)}`;
+                document.getElementById("modal-qty").value = 1;
+                document.getElementById("product-modal").style.display = "flex";
+            };
+
+            window.quickAdd = function (id) {
+                const p = allProducts.find(x => x.id === id);
+                if (!p) return;
+                AutoCare.addToCart(p, 1);
+                renderCart();
+                alertEl.className = "ac-alert success show";
+                alertEl.textContent = `Added "${p.name}" to your cart.`;
+            };
+
+            document.getElementById("modal-close").onclick = () => {
+                document.getElementById("product-modal").style.display = "none";
+            };
+            document.getElementById("modal-add-btn").onclick = () => {
+                if (!activeProduct) return;
+                const qty = Math.max(1, Number(document.getElementById("modal-qty").value || 1));
+                AutoCare.addToCart(activeProduct, qty);
+                document.getElementById("product-modal").style.display = "none";
+                renderCart();
+            };
+
+            brandSel.addEventListener("change", () => { populateModels(); loadProducts(); });
+            modelSel.addEventListener("change", loadProducts);
+            catSel.addEventListener("change", loadProducts);
+            searchInp.addEventListener("input", loadProducts);
+            document.querySelectorAll(".budget-pill").forEach(btn => {
+                btn.addEventListener("click", () => {
+                    activeMaxPrice = btn.dataset.max || "";
+                    activeCombo = btn.dataset.combo || "";
+                    loadProducts();
+                });
+            });
+
+            // ── CART & CHECKOUT ──
+            function renderCart() {
+                const cart = AutoCare.getCart();
+                const list = document.getElementById("cart-items-list");
+                if (cart.length === 0) {
+                    list.innerHTML = `<p style="color:var(--ac-muted);">Your cart is empty. Add spare parts above.</p>`;
+                } else {
+                    list.innerHTML = cart.map((item, idx) => `
+                        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid rgba(148,163,184,0.15);">
+                            <div>
+                                <strong style="font-size:14px;">${item.name}</strong>
+                                <div style="font-size:12.5px;color:var(--ac-muted);">₹${item.price} each</div>
+                            </div>
+                            <div style="display:flex;align-items:center;gap:6px;">
+                                <button type="button" class="ac-btn ac-btn-outline" style="padding:3px 9px;" onclick="updateQty(${idx}, -1)">-</button>
+                                <span>${item.qty}</span>
+                                <button type="button" class="ac-btn ac-btn-outline" style="padding:3px 9px;" onclick="updateQty(${idx}, 1)">+</button>
+                                <button type="button" class="ac-btn ac-btn-danger" style="padding:3px 9px;" onclick="removeItem(${idx})">✕</button>
+                            </div>
+                        </div>
+                    `).join("");
+                }
+
+                const subtotal = cart.reduce((s, i) => s + i.price * i.qty, 0);
+                const shipping = subtotal === 0 || subtotal >= 999 ? 0 : 79;
+                const total = subtotal + shipping;
+                document.getElementById("cart-subtotal").textContent = `₹${subtotal}`;
+                document.getElementById("cart-shipping").textContent = shipping === 0 ? "Free" : `₹${shipping}`;
+                document.getElementById("cart-total").textContent = `₹${total}`;
+            }
+
+            window.updateQty = function (idx, delta) {
+                const cart = AutoCare.getCart();
+                if (!cart[idx]) return;
+                cart[idx].qty += delta;
+                if (cart[idx].qty <= 0) cart.splice(idx, 1);
+                AutoCare.saveCart(cart);
+                renderCart();
+            };
+
+            window.removeItem = function (idx) {
+                const cart = AutoCare.getCart();
+                cart.splice(idx, 1);
+                AutoCare.saveCart(cart);
+                renderCart();
+            };
+
+            const user = AutoCare.getUser();
+            if (user) {
+                document.getElementById("co-name").value = user.name || "";
+                document.getElementById("co-email").value = user.email || "";
+                document.getElementById("co-phone").value = user.phone || "";
+            }
+
+            document.getElementById("checkout-form").addEventListener("submit", async (e) => {
+                e.preventDefault();
+                const coAlert = document.getElementById("checkout-alert");
+                const cart = AutoCare.getCart();
+                if (cart.length === 0) {
+                    coAlert.className = "ac-alert error show";
+                    coAlert.textContent = "Your cart is empty. Please add at least one spare part.";
+                    return;
+                }
+                try {
+                    const res = await AutoCare.api("/api/orders", {
+                        method: "POST",
+                        body: JSON.stringify({
+                            userId: user ? user.id : null,
+                            customerName: document.getElementById("co-name").value,
+                            email: document.getElementById("co-email").value,
+                            phone: document.getElementById("co-phone").value,
+                            address: document.getElementById("co-address").value,
+                            paymentMethod: document.getElementById("co-payment").value,
+                            items: cart
+                        })
+                    });
+                    AutoCare.saveCart([]);
+                    renderCart();
+                    e.target.reset();
+                    coAlert.className = "ac-alert success show";
+                    coAlert.innerHTML = `Order confirmed! Your Order ID is <strong>${res.order.id}</strong> (Total: ₹${res.order.total}). <a href="./orders.html" style="text-decoration:underline;color:#fff;">View My Orders →</a>`;
+                } catch (err) {
+                    coAlert.className = "ac-alert error show";
+                    coAlert.textContent = err.message;
+                }
+            });
+
+            renderCart();
+        });
+    </script>
+</body>
+</html>

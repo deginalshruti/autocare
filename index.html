@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AutoCare – Automobile Management System | Your Ride, Our Care</title>
+    <link rel="icon" type="image/webp" href="logo.webp">
+    <link rel="stylesheet" href="./Login.css">
+    <link rel="stylesheet" href="./home.css">
+    <script src="./autocare.js" defer></script>
+    <script src="./script.js" defer></script>
+    <script src="./data.js" defer></script>
+    <script src="./app.js" defer></script>
+</head>
+
+<body>
+
+    <!-- 1. TOP ANNOUNCEMENT BAR -->
+    <div class="apw-topbar">
+        <div class="apw-container apw-topbar-inner">
+            <div class="apw-topbar-left">
+                <span>🇮🇳 Two-wheeler spare parts &amp; servicing across India</span>
+            </div>
+            <div class="apw-topbar-center">
+                AutoCare – Automobile Management System • Your Ride, Our Care
+            </div>
+            <div class="apw-topbar-right">
+                <a href="./orders.html" class="apw-topbar-link">My Orders</a>
+                <a href="./track.html" class="apw-topbar-link">Track Service</a>
+                <a href="./booking.html" class="apw-topbar-link">Book Service</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. STICKY PRIMARY HEADER (2 ROWS) -->
+    <header class="apw-header">
+        <div class="apw-container apw-header-main">
+            <a href="./index.html" class="apw-logo">
+                <img src="logo.webp" alt="AutoCare Logo">
+                <span>AUTOCARE<span>.</span></span>
+            </a>
+
+            <!-- Unified Pill Search Bar -->
+            <form class="apw-search-pill" id="apw-search-form" action="./services.html" method="get">
+                <select class="apw-search-cat" id="search-category" name="category" aria-label="Part category">
+                    <option value="">All parts</option>
+                    <option value="Brake Parts">Brakes</option>
+                    <option value="Engine Parts">Engine Parts</option>
+                    <option value="Chain and Sprocket">Chain &amp; Sprocket</option>
+                    <option value="Clutch and Transmission">Clutch &amp; Transmission</option>
+                    <option value="Electrical Parts">Electricals</option>
+                    <option value="Lights">Lights</option>
+                    <option value="Air Filters and Spark Plugs">Filters &amp; Spark Plugs</option>
+                    <option value="Suspension and Wheels">Suspension &amp; Wheels</option>
+                    <option value="Oils and Lubricants">Oils &amp; Lubricants</option>
+                </select>
+                <input type="search" class="apw-search-input" id="search-q" name="q"
+                    placeholder="Search 'brake pad Classic 350' or a part name">
+                <button type="submit" class="apw-search-btn">🔍 Search</button>
+            </form>
+
+            <!-- Bike Fitment Pill -->
+            <a href="#bike-selector" class="apw-bike-pill" id="header-bike-pill">
+                <span class="apw-bike-pill-icon">🏍️</span>
+                <span class="apw-bike-pill-text">
+                    <small>Parts That Fit</small>
+                    <strong id="header-bike-label">Choose your bike ▾</strong>
+                </span>
+            </a>
+
+            <!-- Account & Cart -->
+            <div class="apw-header-actions" id="nav-auth">
+                <a href="./log.html" class="apw-icon-link">
+                    <span>👤</span>
+                    <span>Login</span>
+                </a>
+                <a href="./services.html#cart" class="apw-icon-link" aria-label="Cart">
+                    <span>🛒</span>
+                    <span>Cart</span>
+                    <span class="apw-cart-badge" data-cart-count>0</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- Row 2: Secondary Collection Navigation -->
+        <nav class="apw-subnav" aria-label="Collections">
+            <div class="apw-container apw-subnav-inner">
+                <a href="./index.html#bike-selector">Select Your Bike</a>
+                <a href="./services.html">Spare Parts</a>
+                <a href="./services.html#cart">My Cart</a>
+                <a href="./orders.html">My Orders</a>
+                <a href="./booking.html">Book a Service</a>
+                <a href="./track.html">Track Service</a>
+                <a href="./feedback.html">Feedback</a>
+                <a href="./admin.html" id="home-admin-link" style="display:none;color:#26d9d0;font-weight:700;">Admin Dashboard</a>
+            </div>
+        </nav>
+    </header>
+
+    <!-- 3. HERO SECTION WITH 3-STEP VEHICLE SELECTOR -->
+    <section class="apw-hero" id="bike-selector">
+        <div class="apw-hero-bg">
+            <img src="bikes.png" alt="Motorcycles in AutoCare neon showroom">
+            <div class="apw-hero-scrim"></div>
+        </div>
+
+        <div class="apw-hero-content">
+            <div class="apw-eyebrow">Two-wheeler spare parts &amp; servicing · Delivered across India</div>
+            <h1 class="apw-hero-title">
+                FIND PARTS THAT <span class="highlight">FIT YOUR BIKE</span>
+            </h1>
+            <p class="apw-hero-sub">
+                Pick your bike once. Every page then shows only the genuine parts and servicing packages that fit it.
+            </p>
+
+            <form class="apw-selector-card" id="hero-bike-form">
+                <div class="apw-selector-head">
+                    <span class="badge-dot">🏍️</span>
+                    <span>Select your bike · we'll show only the parts that fit</span>
+                </div>
+                <div class="apw-selector-bar">
+                    <select id="sel-brand" aria-label="Brand">
+                        <option value="">1. Select Brand</option>
+                    </select>
+                    <select id="sel-model" aria-label="Model" disabled>
+                        <option value="">2. Select Model</option>
+                    </select>
+                    <select id="sel-year" aria-label="Year" disabled>
+                        <option value="">3. Select Year</option>
+                    </select>
+                    <button type="submit" class="apw-selector-submit" id="sel-submit" disabled>
+                        Find my parts →
+                    </button>
+                </div>
+            </form>
+
+            <div class="apw-hero-trust">
+                <span><i class="check">✓</i> Fitment checked before you pay</span>
+                <span><i class="check">✓</i> Genuine &amp; OES</span>
+                <span><i class="check">✓</i> Cash on delivery</span>
+            </div>
+        </div>
+    </section>
+
+    <main class="apw-container">
+
+        <!-- SECTION 1: QUICK CATEGORY ICON RAIL -->
+        <section class="apw-cat-rail" aria-label="Quick categories">
+            <a href="./services.html?category=Brake+Parts" class="apw-cat-rail-item">
+                <div class="apw-cat-rail-circle">🛑</div>
+                <span>Brakes</span>
+            </a>
+            <a href="./services.html?category=Engine+Parts" class="apw-cat-rail-item">
+                <div class="apw-cat-rail-circle">⚙️</div>
+                <span>Engine Parts</span>
+            </a>
+            <a href="./services.html?category=Air+Filters+and+Spark+Plugs" class="apw-cat-rail-item">
+                <div class="apw-cat-rail-circle">⚡</div>
+                <span>Spark Plugs</span>
+            </a>
+            <a href="./services.html?category=Chain+and+Sprocket" class="apw-cat-rail-item">
+                <div class="apw-cat-rail-circle">⛓️</div>
+                <span>Chain &amp; Sprocket</span>
+            </a>
+            <a href="./services.html?category=Clutch+and+Transmission" class="apw-cat-rail-item">
+                <div class="apw-cat-rail-circle">🔧</div>
+                <span>Clutch</span>
+            </a>
+            <a href="./services.html?category=Electrical+Parts" class="apw-cat-rail-item">
+                <div class="apw-cat-rail-circle">🔋</div>
+                <span>Electricals</span>
+            </a>
+            <a href="./services.html?category=Lights" class="apw-cat-rail-item">
+                <div class="apw-cat-rail-circle">💡</div>
+                <span>Lights</span>
+            </a>
+            <a href="./services.html?category=Suspension+and+Wheels" class="apw-cat-rail-item">
+                <div class="apw-cat-rail-circle">🛞</div>
+                <span>Suspension</span>
+            </a>
+            <a href="./services.html?category=Body+Parts" class="apw-cat-rail-item">
+                <div class="apw-cat-rail-circle">🛡️</div>
+                <span>Body Parts</span>
+            </a>
+            <a href="./services.html?category=Oils+and+Lubricants" class="apw-cat-rail-item">
+                <div class="apw-cat-rail-circle">🛢️</div>
+                <span>Engine Oils</span>
+            </a>
+        </section>
+
+        <!-- SECTION 2: SHOP BY YOUR BIKE -->
+        <section class="apw-section">
+            <div class="apw-section-head">
+                <div>
+                    <h2 class="apw-h2">Shop by your bike</h2>
+                    <div class="apw-accent-bar"></div>
+                    <p class="apw-sub">India's most ridden models, one tap away</p>
+                </div>
+                <div class="apw-chips" id="bike-brand-chips">
+                    <button type="button" class="apw-chip is-active" data-brand="All">All</button>
+                    <button type="button" class="apw-chip" data-brand="Royal Enfield">Royal Enfield</button>
+                    <button type="button" class="apw-chip" data-brand="Bajaj">Bajaj</button>
+                    <button type="button" class="apw-chip" data-brand="Hero">Hero</button>
+                    <button type="button" class="apw-chip" data-brand="Honda">Honda</button>
+                    <button type="button" class="apw-chip" data-brand="TVS">TVS</button>
+                    <button type="button" class="apw-chip" data-brand="Yamaha">Yamaha</button>
+                    <button type="button" class="apw-chip" data-brand="KTM">KTM</button>
+                    <button type="button" class="apw-chip" data-brand="Suzuki">Suzuki</button>
+                </div>
+            </div>
+            <div class="apw-grid-4" id="bike-models-grid"></div>
+        </section>
+
+        <!-- SECTION 3: SHOP BY CATEGORY -->
+        <section class="apw-section">
+            <div class="apw-section-head">
+                <div>
+                    <h2 class="apw-h2">Shop by category</h2>
+                    <p class="apw-sub">10 part categories, from brakes to body panels</p>
+                </div>
+                <a href="./services.html" class="apw-more-link">All categories →</a>
+            </div>
+            <div class="apw-grid-4">
+                <div class="apw-card apw-cat-card">
+                    <div class="apw-cat-icon">🛑</div>
+                    <h3>Brake Parts</h3>
+                    <div class="apw-cat-sublinks">
+                        <a href="./services.html?category=Brake+Parts">Front Disc Brake Pads</a>
+                        <a href="./services.html?category=Brake+Parts">Rear Brake Shoe Set</a>
+                        <a href="./services.html?category=Brake+Parts">DOT 4 Brake Fluid</a>
+                    </div>
+                </div>
+                <div class="apw-card apw-cat-card">
+                    <div class="apw-cat-icon">⚙️</div>
+                    <h3>Engine Parts</h3>
+                    <div class="apw-cat-sublinks">
+                        <a href="./services.html?category=Engine+Parts">Cylinder Piston Kit</a>
+                        <a href="./services.html?category=Engine+Parts">Engine Gasket Set</a>
+                    </div>
+                </div>
+                <div class="apw-card apw-cat-card">
+                    <div class="apw-cat-icon">⛓️</div>
+                    <h3>Chain &amp; Sprocket</h3>
+                    <div class="apw-cat-sublinks">
+                        <a href="./services.html?category=Chain+and+Sprocket">Chain Sprocket Kit</a>
+                        <a href="./services.html?category=Chain+and+Sprocket">Chain Lock Link</a>
+                    </div>
+                </div>
+                <div class="apw-card apw-cat-card">
+                    <div class="apw-cat-icon">🔧</div>
+                    <h3>Clutch &amp; Transmission</h3>
+                    <div class="apw-cat-sublinks">
+                        <a href="./services.html?category=Clutch+and+Transmission">Clutch Plate Kit</a>
+                        <a href="./services.html?category=Clutch+and+Transmission">Clutch Cable</a>
+                    </div>
+                </div>
+                <div class="apw-card apw-cat-card">
+                    <div class="apw-cat-icon">🔋</div>
+                    <h3>Electrical Parts</h3>
+                    <div class="apw-cat-sublinks">
+                        <a href="./services.html?category=Electrical+Parts">Regulator Rectifier</a>
+                        <a href="./services.html?category=Electrical+Parts">Starter Relay</a>
+                    </div>
+                </div>
+                <div class="apw-card apw-cat-card">
+                    <div class="apw-cat-icon">💡</div>
+                    <h3>Lights</h3>
+                    <div class="apw-cat-sublinks">
+                        <a href="./services.html?category=Lights">LED Headlight Assembly</a>
+                        <a href="./services.html?category=Lights">Indicator Lamp Set</a>
+                    </div>
+                </div>
+                <div class="apw-card apw-cat-card">
+                    <div class="apw-cat-icon">⚡</div>
+                    <h3>Filters &amp; Spark Plugs</h3>
+                    <div class="apw-cat-sublinks">
+                        <a href="./services.html?category=Air+Filters+and+Spark+Plugs">High Flow Air Filter</a>
+                        <a href="./services.html?category=Air+Filters+and+Spark+Plugs">Spark Plug Set</a>
+                    </div>
+                </div>
+                <div class="apw-card apw-cat-card">
+                    <div class="apw-cat-icon">🛞</div>
+                    <h3>Suspension &amp; Wheels</h3>
+                    <div class="apw-cat-sublinks">
+                        <a href="./services.html?category=Suspension+and+Wheels">Front Fork Oil Seal Kit</a>
+                        <a href="./services.html?category=Suspension+and+Wheels">Rear Wheel Bearing</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 4: TRUST VALUE BAR + 2-COLUMN PROMO SPLIT -->
+        <section class="apw-section">
+            <div class="apw-card apw-trust-strip">
+                <div class="apw-trust-item">
+                    <div class="ico">✓</div>
+                    <div><strong>Genuine and OES</strong><span>Graded on every part</span></div>
+                </div>
+                <div class="apw-trust-item">
+                    <div class="ico">💵</div>
+                    <div><strong>Cash on delivery</strong><span>Pay when it arrives</span></div>
+                </div>
+                <div class="apw-trust-item">
+                    <div class="ico">↩️</div>
+                    <div><strong>Free cancellation</strong><span>Any time before dispatch</span></div>
+                </div>
+                <div class="apw-trust-item">
+                    <div class="ico">📦</div>
+                    <div><strong>Track your order</strong><span>Live status &amp; service tracking</span></div>
+                </div>
+            </div>
+
+            <div class="apw-grid-2">
+                <div class="apw-promo-card">
+                    <img class="bg" src="spare.webp" alt="Genuine motorcycle spare parts">
+                    <div class="apw-promo-inner">
+                        <div class="apw-kicker">Genuine Parts</div>
+                        <h3 class="apw-h2">STRAIGHT FROM THE MAKER</h3>
+                        <p class="apw-sub">Royal Enfield, Hero, Honda, Bajaj, TVS, Yamaha and more</p>
+                        <a href="./services.html" class="apw-promo-pill">Shop genuine</a>
+                    </div>
+                </div>
+                <div class="apw-promo-card">
+                    <img class="bg" src="servicing.webp" alt="Motorcycle servicing and oil change">
+                    <div class="apw-promo-inner">
+                        <div class="apw-kicker">Service Parts</div>
+                        <h3 class="apw-h2">OIL, FILTER AND PLUG</h3>
+                        <p class="apw-sub">Everything for a home service or workshop tune-up</p>
+                        <a href="./booking.html" class="apw-promo-pill">Book service</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 5: 3-COLUMN FEATURED CATEGORY DARK CARDS -->
+        <section class="apw-section">
+            <div class="apw-grid-3">
+                <div class="apw-promo-card apw-featured-tall">
+                    <img class="bg" src="mechanic.webp" alt="Engine parts">
+                    <div class="apw-promo-inner">
+                        <div class="apw-kicker">Engine Parts</div>
+                        <h3 class="apw-h2">PISTON KITS</h3>
+                        <p class="apw-sub">Built for power. Made to fit.</p>
+                        <ul class="apw-featured-bullets">
+                            <li>✓ Exact fit by model</li>
+                            <li>✓ Genuine and OES options</li>
+                            <li>✓ Expert installation available</li>
+                        </ul>
+                        <a href="./services.html?category=Engine+Parts" class="apw-promo-pill">Shop now</a>
+                    </div>
+                </div>
+                <div class="apw-promo-card apw-featured-tall">
+                    <img class="bg" src="spare.webp" alt="Chain and sprocket">
+                    <div class="apw-promo-inner">
+                        <div class="apw-kicker">Chain &amp; Sprocket</div>
+                        <h3 class="apw-h2">SMOOTH EVERY RIDE</h3>
+                        <p class="apw-sub">Replace chain and sprockets together as a matched kit.</p>
+                        <a href="./services.html?category=Chain+and+Sprocket" class="apw-promo-pill">Shop kits</a>
+                    </div>
+                </div>
+                <div class="apw-promo-card apw-featured-tall">
+                    <img class="bg" src="proffessianl.webp" alt="Monsoon ready servicing">
+                    <div class="apw-promo-inner">
+                        <div class="apw-kicker">Season Special</div>
+                        <h3 class="apw-h2">MONSOON READY</h3>
+                        <p class="apw-sub">Brake shoes, bright LEDs and chain care for wet roads.</p>
+                        <a href="./services.html?category=Lights" class="apw-promo-pill">Shop the kit</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 6: SHOP BY COLLECTION -->
+        <section class="apw-section">
+            <div class="apw-section-head">
+                <div>
+                    <h2 class="apw-h2">Shop by collection</h2>
+                    <p class="apw-sub">Parts grouped the way mechanics think about a bike</p>
+                </div>
+                <a href="./services.html" class="apw-more-link">All collections →</a>
+            </div>
+            <div class="apw-grid-3">
+                <div class="apw-promo-card">
+                    <img class="bg" src="mechanic.webp" alt="Engine drive and electricals">
+                    <div class="apw-promo-inner">
+                        <h3 class="apw-h2">Engine, drive &amp; electricals</h3>
+                        <p class="apw-sub">Pistons, gaskets, chains, and charging parts</p>
+                        <a href="./services.html?category=Engine+Parts" class="apw-more-link">Shop now →</a>
+                    </div>
+                </div>
+                <div class="apw-card apw-cat-card">
+                    <h3>Brakes, suspension &amp; body</h3>
+                    <p class="apw-sub">Disc pads, brake shoes, fork seals and panels</p>
+                    <a href="./services.html?category=Brake+Parts" class="apw-more-link">Shop now →</a>
+                </div>
+                <div class="apw-card apw-cat-card">
+                    <h3>Genuine parts from India's top brands</h3>
+                    <p class="apw-sub">OEM-grade spares for Royal Enfield, Bajaj, Hero, Honda</p>
+                    <a href="./services.html" class="apw-more-link">Shop now →</a>
+                </div>
+                <div class="apw-card apw-cat-card">
+                    <h3>Engine rebuild</h3>
+                    <p class="apw-sub">Complete top-end gasket sets, rings &amp; clutch kits</p>
+                    <a href="./services.html?category=Clutch+and+Transmission" class="apw-more-link">Shop now →</a>
+                </div>
+                <div class="apw-card apw-cat-card">
+                    <h3>Starting &amp; charging</h3>
+                    <p class="apw-sub">Regulator rectifiers, starter relays &amp; spark plugs</p>
+                    <a href="./services.html?category=Electrical+Parts" class="apw-more-link">Shop now →</a>
+                </div>
+                <div class="apw-card apw-cat-card">
+                    <h3>Doorstep bike servicing</h3>
+                    <p class="apw-sub">Book a certified AutoCare mechanic at your home</p>
+                    <a href="./booking.html" class="apw-more-link">Book now →</a>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 7: BRANDS RIDERS TRUST (MARQUEE) -->
+        <section class="apw-section">
+            <div class="apw-section-head">
+                <div>
+                    <div class="apw-kicker">Original &amp; Trusted</div>
+                    <h2 class="apw-h2">Brands riders trust</h2>
+                </div>
+                <a href="./services.html" class="apw-more-link">All brands →</a>
+            </div>
+            <div class="apw-marquee-wrap">
+                <div class="apw-marquee-track">
+                    <span class="apw-brand-pill">Royal Enfield</span>
+                    <span class="apw-brand-pill">Bajaj</span>
+                    <span class="apw-brand-pill">Hero</span>
+                    <span class="apw-brand-pill">Honda</span>
+                    <span class="apw-brand-pill">TVS</span>
+                    <span class="apw-brand-pill">Yamaha</span>
+                    <span class="apw-brand-pill">KTM</span>
+                    <span class="apw-brand-pill">Suzuki</span>
+                    <span class="apw-brand-pill">Bosch</span>
+                    <span class="apw-brand-pill">NGK</span>
+                    <span class="apw-brand-pill">Gabriel</span>
+                    <span class="apw-brand-pill">Uno Minda</span>
+                    <span class="apw-brand-pill">Rolon</span>
+                    <!-- Duplicate for seamless loop -->
+                    <span class="apw-brand-pill">Royal Enfield</span>
+                    <span class="apw-brand-pill">Bajaj</span>
+                    <span class="apw-brand-pill">Hero</span>
+                    <span class="apw-brand-pill">Honda</span>
+                    <span class="apw-brand-pill">TVS</span>
+                    <span class="apw-brand-pill">Yamaha</span>
+                    <span class="apw-brand-pill">KTM</span>
+                    <span class="apw-brand-pill">Suzuki</span>
+                    <span class="apw-brand-pill">Bosch</span>
+                    <span class="apw-brand-pill">NGK</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 8: MID-PAGE PROMO BANNER 1 -->
+        <section class="apw-section">
+            <div class="apw-banner">
+                <div>
+                    <div class="apw-kicker">Know The Grade</div>
+                    <h2 class="apw-h2">Genuine, OES or aftermarket</h2>
+                    <p class="apw-sub">Every part is clearly labelled, with transparent pricing and fitment guarantee.</p>
+                </div>
+                <a href="./services.html" class="apw-promo-pill">Shop genuine parts →</a>
+            </div>
+        </section>
+
+        <!-- SECTION 9: INTERACTIVE MOTORCYCLE HOTSPOTS DIAGRAM -->
+        <section class="apw-section">
+            <div class="apw-card apw-diagram-box">
+                <div class="apw-kicker">From Headlight To Tail Light</div>
+                <h2 class="apw-h2">EVERY PART OF YOUR BIKE. ONE STORE.</h2>
+                <div class="apw-hotspot-grid">
+                    <a href="./services.html?category=Air+Filters+and+Spark+Plugs" class="apw-hotspot-pill"><span>⚡ Spark plugs</span><span>→</span></a>
+                    <a href="./services.html?category=Electrical+Parts" class="apw-hotspot-pill"><span>🔋 Electricals</span><span>→</span></a>
+                    <a href="./services.html?category=Lights" class="apw-hotspot-pill"><span>💡 Lights</span><span>→</span></a>
+                    <a href="./services.html?category=Oils+and+Lubricants" class="apw-hotspot-pill"><span>🛢️ Engine oil</span><span>→</span></a>
+                    <a href="./services.html?category=Mirrors+and+Accessories" class="apw-hotspot-pill"><span>🪞 Mirrors</span><span>→</span></a>
+                    <a href="./services.html?category=Suspension+and+Wheels" class="apw-hotspot-pill"><span>🛞 Suspension</span><span>→</span></a>
+                    <a href="./services.html?category=Brake+Parts" class="apw-hotspot-pill"><span>🛑 Brakes</span><span>→</span></a>
+                    <a href="./services.html?category=Chain+and+Sprocket" class="apw-hotspot-pill"><span>⛓️ Chain &amp; sprocket</span><span>→</span></a>
+                    <a href="./services.html?category=Engine+Parts" class="apw-hotspot-pill"><span>⚙️ Engine parts</span><span>→</span></a>
+                    <a href="./services.html?category=Clutch+and+Transmission" class="apw-hotspot-pill"><span>🔧 Clutch</span><span>→</span></a>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 10: SPARE PARTS PRICE LIST BY BIKE MODEL -->
+        <section class="apw-section">
+            <div class="apw-section-head">
+                <div>
+                    <h2 class="apw-h2">Spare parts price list by bike model</h2>
+                    <p class="apw-sub">Live prices for every part listed for your bike</p>
+                </div>
+                <a href="./services.html" class="apw-more-link">Find your bike →</a>
+            </div>
+            <div class="apw-grid-3">
+                <a href="./services.html?brand=Royal+Enfield&model=Classic+350" class="apw-card apw-price-row">
+                    <div><strong>Royal Enfield Classic 350</strong><div class="apw-sub">Spare parts price list</div></div><span>📋</span>
+                </a>
+                <a href="./services.html?brand=Hero&model=Splendor+Plus" class="apw-card apw-price-row">
+                    <div><strong>Hero Splendor Plus</strong><div class="apw-sub">Spare parts price list</div></div><span>📋</span>
+                </a>
+                <a href="./services.html?brand=Honda&model=Activa" class="apw-card apw-price-row">
+                    <div><strong>Honda Activa</strong><div class="apw-sub">Spare parts price list</div></div><span>📋</span>
+                </a>
+                <a href="./services.html?brand=Bajaj&model=Pulsar+150" class="apw-card apw-price-row">
+                    <div><strong>Bajaj Pulsar 150</strong><div class="apw-sub">Spare parts price list</div></div><span>📋</span>
+                </a>
+                <a href="./services.html?brand=TVS&model=Apache+RTR+160" class="apw-card apw-price-row">
+                    <div><strong>TVS Apache RTR 160</strong><div class="apw-sub">Spare parts price list</div></div><span>📋</span>
+                </a>
+                <a href="./services.html?brand=Yamaha&model=R15" class="apw-card apw-price-row">
+                    <div><strong>Yamaha R15</strong><div class="apw-sub">Spare parts price list</div></div><span>📋</span>
+                </a>
+            </div>
+        </section>
+
+        <!-- SECTION 11: MID-PAGE PROMO BANNER 2 -->
+        <section class="apw-section">
+            <div class="apw-banner">
+                <div>
+                    <div class="apw-kicker">Fitment First</div>
+                    <h2 class="apw-h2">See only parts that fit</h2>
+                    <p class="apw-sub">Pick your bike once — every listing filters itself automatically.</p>
+                </div>
+                <a href="#bike-selector" class="apw-promo-pill">Choose your bike →</a>
+            </div>
+        </section>
+
+        <!-- SECTION 12: INSURE & PROTECT YOUR RIDE -->
+        <section class="apw-section">
+            <div class="apw-section-head">
+                <div>
+                    <h2 class="apw-h2">Protect your ride</h2>
+                    <p class="apw-sub">Keep your two-wheeler covered and serviced on every road</p>
+                </div>
+            </div>
+            <div class="apw-insure-split">
+                <div class="apw-card apw-cat-card">
+                    <div class="apw-kicker">Bike &amp; Scooter Care</div>
+                    <h3 class="apw-h2">TWO-WHEELER SERVICE &amp; PROTECTION</h3>
+                    <div class="apw-insure-tiles">
+                        <div class="apw-insure-tile">Periodic Servicing</div>
+                        <div class="apw-insure-tile">Genuine OEM Parts</div>
+                        <div class="apw-insure-tile">Doorstep Pickup</div>
+                    </div>
+                    <a href="./booking.html" class="apw-more-link">Book a service check →</a>
+                </div>
+                <div class="apw-promo-card">
+                    <img class="bg" src="proffessianl.webp" alt="Highway ready bike servicing">
+                    <div class="apw-promo-inner">
+                        <div class="apw-kicker">Highway Ready</div>
+                        <h3 class="apw-h2">LONG RIDE INSPECTION</h3>
+                        <p class="apw-sub">Full 20-point check before your next highway trip.</p>
+                        <a href="./booking.html" class="apw-promo-pill">Book inspection</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 13: WHY CUSTOMERS LOVE BUYING FROM AUTOCARE -->
+        <section class="apw-section">
+            <div class="apw-section-head">
+                <div>
+                    <h2 class="apw-h2">Why customers love buying from AutoCare</h2>
+                    <p class="apw-sub">What you get on every order and service booking</p>
+                </div>
+            </div>
+            <div class="apw-grid-4">
+                <div class="apw-card apw-cat-card"><div class="apw-cat-icon">✓</div><h3>Checked to fit</h3><p class="apw-sub">Parts matched to your exact bike brand, model, and year.</p></div>
+                <div class="apw-card apw-cat-card"><div class="apw-cat-icon">🏷️</div><h3>Grade on every part</h3><p class="apw-sub">Clear OEM, OES, and aftermarket labels.</p></div>
+                <div class="apw-card apw-cat-card"><div class="apw-cat-icon">🔍</div><h3>Search by part name</h3><p class="apw-sub">Find brake pads, chains, filters, and more in seconds.</p></div>
+                <div class="apw-card apw-cat-card"><div class="apw-cat-icon">💵</div><h3>Cash on delivery</h3><p class="apw-sub">Pay at your doorstep when your parts arrive.</p></div>
+                <div class="apw-card apw-cat-card"><div class="apw-cat-icon">🧾</div><h3>GST invoice</h3><p class="apw-sub">Transparent billing on every order and service.</p></div>
+                <div class="apw-card apw-cat-card"><div class="apw-cat-icon">↩️</div><h3>Free cancellation</h3><p class="apw-sub">Cancel any time before dispatch with zero hassle.</p></div>
+                <div class="apw-card apw-cat-card"><div class="apw-cat-icon">🔧</div><h3>Expert installation</h3><p class="apw-sub">Certified AutoCare mechanics install your parts.</p></div>
+                <div class="apw-card apw-cat-card"><div class="apw-cat-icon">🚚</div><h3>Delivered across India</h3><p class="apw-sub">Fast dispatch to your home or local garage.</p></div>
+            </div>
+        </section>
+
+        <!-- SECTION 14: ACCOUNT SIGNUP BANNER -->
+        <section class="apw-section">
+            <div class="apw-banner">
+                <div>
+                    <div class="apw-kicker">New Here?</div>
+                    <h2 class="apw-h2">RIDE SMARTER with a free AutoCare account</h2>
+                    <p class="apw-sub">Save your bike once and see the right parts and service history every time.</p>
+                </div>
+                <a href="./signup.html" class="apw-promo-pill">Create account</a>
+            </div>
+        </section>
+
+        <!-- SECTION 15: SHOP BY BUDGET -->
+        <section class="apw-section">
+            <div class="apw-section-head">
+                <h2 class="apw-h2">Shop by budget</h2>
+            </div>
+            <div class="apw-grid-4">
+                <a href="./services.html?maxPrice=199" class="apw-budget-card apw-budget-1">
+                    <div><div class="apw-kicker">Small Fixes</div><h3 class="apw-h2">UNDER ₹199</h3></div>
+                    <span class="apw-more-link">Explore →</span>
+                </a>
+                <a href="./services.html?maxPrice=499" class="apw-budget-card apw-budget-2">
+                    <div><div class="apw-kicker">Everyday Parts</div><h3 class="apw-h2">UNDER ₹499</h3></div>
+                    <span class="apw-more-link">Explore →</span>
+                </a>
+                <a href="./services.html?maxPrice=999" class="apw-budget-card apw-budget-3">
+                    <div><div class="apw-kicker">Big Repairs</div><h3 class="apw-h2">UNDER ₹999</h3></div>
+                    <span class="apw-more-link">Explore →</span>
+                </a>
+                <a href="./services.html" class="apw-budget-card apw-budget-4">
+                    <div><div class="apw-kicker">Save More</div><h3 class="apw-h2">COMBO DEALS</h3></div>
+                    <span class="apw-more-link">Explore →</span>
+                </a>
+            </div>
+        </section>
+
+        <!-- SECTION 16: KNOW WHAT YOU ARE BUYING -->
+        <section class="apw-section">
+            <div class="apw-grid-4">
+                <div class="apw-card apw-cat-card">
+                    <h3 class="apw-h2">KNOW WHAT YOU ARE BUYING</h3>
+                    <p class="apw-sub">Every AutoCare part is graded so you know exactly what goes on your bike.</p>
+                </div>
+                <div class="apw-card apw-cat-card">
+                    <h3>Genuine (OEM)</h3>
+                    <p class="apw-sub">Original parts sourced from the motorcycle manufacturer.</p>
+                </div>
+                <div class="apw-card apw-cat-card">
+                    <h3>OES</h3>
+                    <p class="apw-sub">Original Equipment Suppliers who make parts for the factory.</p>
+                </div>
+                <div class="apw-card apw-cat-card">
+                    <h3>Aftermarket</h3>
+                    <p class="apw-sub">Tested, value-priced replacements built to factory specs.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 17: MID-PAGE PROMO BANNER 3 -->
+        <section class="apw-section">
+            <div class="apw-banner">
+                <div>
+                    <div class="apw-kicker">Seasonal Deals</div>
+                    <h2 class="apw-h2">Genuine &amp; branded parts below MRP</h2>
+                    <p class="apw-sub">Transparent pricing with cash on delivery and optional doorstep installation.</p>
+                </div>
+                <a href="./services.html" class="apw-promo-pill">See all deals →</a>
+            </div>
+        </section>
+
+        <!-- SECTION 18: IDEAS FOR YOUR RIDE -->
+        <section class="apw-section">
+            <div class="apw-section-head">
+                <div>
+                    <h2 class="apw-h2">Ideas for your ride</h2>
+                    <div class="apw-accent-bar"></div>
+                    <p class="apw-sub">Ready-made part lists for every season and every rider</p>
+                </div>
+            </div>
+            <div class="apw-ideas-grid">
+                <a href="./services.html?category=Brake+Parts" class="apw-card apw-idea-card">
+                    <img src="servicing.webp" alt="Brake check">
+                    <div class="apw-idea-body"><div class="apw-kicker">Safety</div><strong>BRAKE CHECK</strong><p class="apw-sub">When to change brake pads</p></div>
+                </a>
+                <a href="./services.html?category=Oils+and+Lubricants" class="apw-card apw-idea-card">
+                    <img src="spare.webp" alt="Home service kit">
+                    <div class="apw-idea-body"><div class="apw-kicker">DIY</div><strong>HOME SERVICE KIT</strong><p class="apw-sub">Service your bike at home</p></div>
+                </a>
+                <a href="./services.html?category=Engine+Parts" class="apw-card apw-idea-card">
+                    <img src="mechanic.webp" alt="Engine rebuild">
+                    <div class="apw-idea-body"><div class="apw-kicker">Repairs</div><strong>ENGINE REBUILD</strong><p class="apw-sub">Engine overhaul parts list</p></div>
+                </a>
+                <a href="./booking.html" class="apw-card apw-idea-card">
+                    <img src="proffessianl.webp" alt="Long ride kit">
+                    <div class="apw-idea-body"><div class="apw-kicker">Long Rides</div><strong>LONG RIDE KIT</strong><p class="apw-sub">Essentials before a highway trip</p></div>
+                </a>
+            </div>
+        </section>
+
+        <!-- SECTION 19: QUESTIONS RIDERS ASK (FAQ ACCORDION) -->
+        <section class="apw-section">
+            <div class="apw-section-head">
+                <div>
+                    <div class="apw-kicker">Good To Know</div>
+                    <h2 class="apw-h2">Questions riders ask</h2>
+                </div>
+            </div>
+            <div class="apw-card apw-faq-box">
+                <details>
+                    <summary>How do I find parts that fit my bike?</summary>
+                    <p>Use the 3-step bike selector at the top of the page to pick your Brand, Model, and Year. AutoCare will filter the catalogue to show only compatible parts.</p>
+                </details>
+                <details>
+                    <summary>What do Genuine (OEM), OES and Aftermarket mean?</summary>
+                    <p>Genuine (OEM) parts come directly from the bike manufacturer, OES parts are made by the same factory suppliers, and Aftermarket parts are tested value replacements.</p>
+                </details>
+                <details>
+                    <summary>Can I book a mechanic to install my parts?</summary>
+                    <p>Yes! You can add parts to your cart and book a certified AutoCare mechanic for doorstep or workshop installation via the Book Service page.</p>
+                </details>
+                <details>
+                    <summary>Is Cash on Delivery available on my order?</summary>
+                    <p>Yes, Cash on Delivery is available across India on eligible spare parts orders, with free cancellation before dispatch.</p>
+                </details>
+                <details>
+                    <summary>How long does delivery take?</summary>
+                    <p>Most in-stock spare parts dispatch within 24 hours and arrive within 2–5 business days depending on your city.</p>
+                </details>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- 5-COLUMN FOOTER -->
+    <footer class="apw-footer" id="contact">
+        <div class="apw-container">
+            <div class="apw-footer-grid">
+                <div>
+                    <a href="./index.html" class="apw-logo" style="margin-bottom: 12px;">
+                        <img src="logo.webp" alt="AutoCare Logo">
+                        <span>AUTOCARE<span>.</span></span>
+                    </a>
+                    <p style="margin-bottom: 12px;">Two-wheeler spare parts &amp; servicing with fitment you can trust.</p>
+                    <p>📞 +91 98765 43210</p>
+                    <p>✉️ support@autocare.in</p>
+                </div>
+                <div>
+                    <h4>Shop</h4>
+                    <ul>
+                        <li><a href="./services.html">Spares by bike</a></li>
+                        <li><a href="./services.html">Spares by category</a></li>
+                        <li><a href="./services.html">Parts brands</a></li>
+                        <li><a href="./services.html">Genuine (OEM) parts</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4>Popular Categories</h4>
+                    <ul>
+                        <li><a href="./services.html?category=Brake+Parts">Brakes</a></li>
+                        <li><a href="./services.html?category=Engine+Parts">Engine Parts</a></li>
+                        <li><a href="./services.html?category=Chain+and+Sprocket">Chain &amp; Sprocket</a></li>
+                        <li><a href="./services.html?category=Electrical+Parts">Electricals</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4>Help</h4>
+                    <ul>
+                        <li><a href="./booking.html">Book a Service</a></li>
+                        <li><a href="./dashboard.html">Track Your Order</a></li>
+                        <li><a href="./log.html">My Account</a></li>
+                        <li><a href="./signup.html">Create Account</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4>Policies</h4>
+                    <ul>
+                        <li><a href="#contact">Terms of Use</a></li>
+                        <li><a href="#contact">Privacy Policy</a></li>
+                        <li><a href="#contact">Cancellation &amp; Refunds</a></li>
+                        <li><a href="#contact">Warranty Policy</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="apw-footer-bottom">
+                <span>© 2026 AutoCare. All rights reserved.</span>
+                <div>WE ACCEPT <span class="apw-cod-pill">COD</span></div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            if (!window.AutoCareData) return;
+
+            const brandsMap = window.AutoCareData.brands || {};
+            const years = window.AutoCareData.years || [2020, 2021, 2022, 2023, 2024, 2025, 2026];
+
+            const selBrand = document.getElementById("sel-brand");
+            const selModel = document.getElementById("sel-model");
+            const selYear = document.getElementById("sel-year");
+            const selSubmit = document.getElementById("sel-submit");
+            const bikeForm = document.getElementById("hero-bike-form");
+            const headerBikeLabel = document.getElementById("header-bike-label");
+
+            // Populate Brands
+            Object.keys(brandsMap).forEach(function (brand) {
+                const opt = document.createElement("option");
+                opt.value = brand;
+                opt.textContent = brand;
+                selBrand.appendChild(opt);
+            });
+
+            selBrand.addEventListener("change", function () {
+                const brand = selBrand.value;
+                selModel.innerHTML = '<option value="">2. Select Model</option>';
+                selYear.innerHTML = '<option value="">3. Select Year</option>';
+                selYear.disabled = true;
+                selSubmit.disabled = true;
+
+                if (!brand || !brandsMap[brand]) {
+                    selModel.disabled = true;
+                    return;
+                }
+                brandsMap[brand].forEach(function (model) {
+                    const opt = document.createElement("option");
+                    opt.value = model;
+                    opt.textContent = model;
+                    selModel.appendChild(opt);
+                });
+                selModel.disabled = false;
+            });
+
+            selModel.addEventListener("change", function () {
+                selYear.innerHTML = '<option value="">3. Select Year</option>';
+                selSubmit.disabled = true;
+                if (!selModel.value) {
+                    selYear.disabled = true;
+                    return;
+                }
+                years.forEach(function (yr) {
+                    const opt = document.createElement("option");
+                    opt.value = yr;
+                    opt.textContent = yr;
+                    selYear.appendChild(opt);
+                });
+                selYear.disabled = false;
+            });
+
+            selYear.addEventListener("change", function () {
+                selSubmit.disabled = !(selBrand.value && selModel.value && selYear.value);
+            });
+
+            bikeForm.addEventListener("submit", function (e) {
+                e.preventDefault();
+                if (!selBrand.value || !selModel.value || !selYear.value) return;
+                localStorage.setItem("autocare_selected_bike", JSON.stringify({
+                    brand: selBrand.value,
+                    model: selModel.value,
+                    year: selYear.value
+                }));
+                window.location.href = "./services.html?brand=" + encodeURIComponent(selBrand.value) +
+                    "&model=" + encodeURIComponent(selModel.value) +
+                    "&year=" + encodeURIComponent(selYear.value);
+            });
+
+            // Restore saved bike in header pill
+            try {
+                const saved = JSON.parse(localStorage.getItem("autocare_selected_bike") || "null");
+                if (saved && saved.brand && saved.model && headerBikeLabel) {
+                    headerBikeLabel.textContent = saved.brand + " " + saved.model;
+                }
+            } catch (_) {}
+
+            // Render Shop by Your Bike 4-column grid
+            const grid = document.getElementById("bike-models-grid");
+            const chips = document.querySelectorAll("#bike-brand-chips .apw-chip");
+
+            function renderBikes(filterBrand) {
+                if (!grid) return;
+                const cards = [];
+                Object.keys(brandsMap).forEach(function (brand) {
+                    if (filterBrand !== "All" && brand !== filterBrand) return;
+                    brandsMap[brand].slice(0, 2).forEach(function (model) {
+                        cards.push({ brand: brand, model: model });
+                    });
+                });
+
+                grid.innerHTML = cards.slice(0, 8).map(function (item) {
+                    const url = "./services.html?brand=" + encodeURIComponent(item.brand) + "&model=" + encodeURIComponent(item.model);
+                    return '<a href="' + url + '" class="apw-card apw-bike-card">' +
+                        '<div class="apw-bike-thumb">' +
+                        '<img src="bikes.png" alt="' + item.brand + ' ' + item.model + '">' +
+                        '<span class="apw-bike-type">TWO-WHEELER</span>' +
+                        '</div>' +
+                        '<div class="apw-bike-body">' +
+                        '<div class="apw-bike-brand">' + item.brand + '</div>' +
+                        '<div class="apw-bike-name">' + item.model + '</div>' +
+                        '<span class="apw-bike-link">View parts →</span>' +
+                        '</div>' +
+                        '</a>';
+                }).join("");
+            }
+
+            chips.forEach(function (chip) {
+                chip.addEventListener("click", function () {
+                    chips.forEach(function (c) { c.classList.remove("is-active"); });
+                    chip.classList.add("is-active");
+                    renderBikes(chip.getAttribute("data-brand") || "All");
+                });
+            });
+
+            renderBikes("All");
+        });
+    </script>
+</body>
+
+</html>

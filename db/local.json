@@ -1,0 +1,1155 @@
+{
+  "users": [
+    {
+      "id": "USR-ADMIN",
+      "fullName": "AutoCare Admin",
+      "email": "admin@autocare.in",
+      "phone": "9876543210",
+      "passwordHash": "$2a$10$r81.7HAZi4aivymmH3sSVeDhh08Qzp3ILWPB36q1ktFavNtBHtqMa",
+      "role": "admin",
+      "createdAt": "2026-12-10T11:23:41.672Z"
+    },
+    {
+      "id": "USR-1001",
+      "fullName": "Aarav Sharma",
+      "email": "rider@autocare.in",
+      "phone": "9820012345",
+      "passwordHash": "$2a$10$.oTjlMnw.Bp6FCYVls3Sd.lSXkLgZSrGW1cPTfFsLTMDQNDAkl5uW",
+      "role": "customer",
+      "createdAt": "2026-12-10T11:23:41.730Z"
+    },
+    {
+      "id": "USR-265850",
+      "fullName": "Shruti Deginal",
+      "email": "deginalshruti@gmail.com",
+      "phone": "8792012669",
+      "passwordHash": "$2a$10$NnHY6.bZwFmpQXu2p5u8VOXnh4GkXbAEeCl5wAUVVfb00Wix3ryHC",
+      "role": "customer",
+      "emailVerified": false,
+      "createdAt": "2026-12-10T11:31:05.985Z"
+    }
+  ],
+  "brands": [
+    {
+      "id": 1,
+      "name": "Royal Enfield"
+    },
+    {
+      "id": 2,
+      "name": "Bajaj"
+    },
+    {
+      "id": 3,
+      "name": "Hero"
+    },
+    {
+      "id": 4,
+      "name": "Honda"
+    },
+    {
+      "id": 5,
+      "name": "TVS"
+    },
+    {
+      "id": 6,
+      "name": "Yamaha"
+    },
+    {
+      "id": 7,
+      "name": "KTM"
+    },
+    {
+      "id": 8,
+      "name": "Suzuki"
+    },
+    {
+      "id": 9,
+      "name": "Mahindra"
+    }
+  ],
+  "motorcycles": [
+    {
+      "id": 1,
+      "brand": "Royal Enfield",
+      "model": "Classic 350",
+      "cc": 349,
+      "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3e/Royal_Enfield_Classic_350_Signals.jpg/640px-Royal_Enfield_Classic_350_Signals.jpg"
+    },
+    {
+      "id": 2,
+      "brand": "Royal Enfield",
+      "model": "Hunter 350",
+      "cc": 349,
+      "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/87/Royal_Enfield_Hunter_350.jpg/640px-Royal_Enfield_Hunter_350.jpg"
+    },
+    {
+      "id": 3,
+      "brand": "Royal Enfield",
+      "model": "Bullet 350",
+      "cc": 349,
+      "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/75/Royal_Enfield_Bullet_350.jpg/640px-Royal_Enfield_Bullet_350.jpg"
+    },
+    {
+      "id": 4,
+      "brand": "Royal Enfield",
+      "model": "Meteor 350",
+      "cc": 349,
+      "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/26/Royal_Enfield_Meteor_350.jpg/640px-Royal_Enfield_Meteor_350.jpg"
+    },
+    {
+      "id": 5,
+      "brand": "Bajaj",
+      "model": "Pulsar NS200",
+      "cc": 199,
+      "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/88/Bajaj_Pulsar_200_NS.jpg/640px-Bajaj_Pulsar_200_NS.jpg"
+    },
+    {
+      "id": 6,
+      "brand": "Bajaj",
+      "model": "Pulsar N160",
+      "cc": 164,
+      "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/0a/Bajaj_Pulsar_150.jpg/640px-Bajaj_Pulsar_150.jpg"
+    },
+    {
+      "id": 7,
+      "brand": "Bajaj",
+      "model": "Dominar 400",
+      "cc": 373,
+      "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9e/Bajaj_Dominar_400.jpg/640px-Bajaj_Dominar_400.jpg"
+    },
+    {
+      "id": 8,
+      "brand": "Hero",
+      "model": "Splendor Plus",
+      "cc": 97,
+      "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/45/Hero_Splendor_Plus.jpg/640px-Hero_Splendor_Plus.jpg"
+    },
+    {
+      "id": 9,
+      "brand": "Hero",
+      "model": "HF Deluxe",
+      "cc": 97,
+      "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/29/Hero_HF_Deluxe.jpg/640px-Hero_HF_Deluxe.jpg"
+    },
+    {
+      "id": 10,
+      "brand": "Hero",
+      "model": "Xtreme 160R",
+      "cc": 163,
+      "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7c/Hero_Xtreme_160R.jpg/640px-Hero_Xtreme_160R.jpg"
+    },
+    {
+      "id": 11,
+      "brand": "Honda",
+      "model": "Activa",
+      "cc": 109,
+      "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/fd/Honda_Activa_6G.jpg/640px-Honda_Activa_6G.jpg"
+    },
+    {
+      "id": 12,
+      "brand": "Honda",
+      "model": "Shine 125",
+      "cc": 124,
+      "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e1/Honda_CB_Shine.jpg/640px-Honda_CB_Shine.jpg"
+    },
+    {
+      "id": 13,
+      "brand": "Honda",
+      "model": "SP 125",
+      "cc": 124,
+      "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6b/Honda_SP_125.jpg/640px-Honda_SP_125.jpg"
+    },
+    {
+      "id": 14,
+      "brand": "Honda",
+      "model": "Hornet 2.0",
+      "cc": 184,
+      "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3c/Honda_Hornet_2.0.jpg/640px-Honda_Hornet_2.0.jpg"
+    },
+    {
+      "id": 15,
+      "brand": "TVS",
+      "model": "Apache RTR 160",
+      "cc": 159,
+      "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/5d/TVS_Apache_RTR_160_4V.jpg/640px-TVS_Apache_RTR_160_4V.jpg"
+    },
+    {
+      "id": 16,
+      "brand": "TVS",
+      "model": "Apache RTR 200",
+      "cc": 197,
+      "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/64/TVS_Apache_RTR_200_4V.jpg/640px-TVS_Apache_RTR_200_4V.jpg"
+    },
+    {
+      "id": 17,
+      "brand": "TVS",
+      "model": "Raider 125",
+      "cc": 124,
+      "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/1a/TVS_Raider_125.jpg/640px-TVS_Raider_125.jpg"
+    },
+    {
+      "id": 18,
+      "brand": "TVS",
+      "model": "XL100",
+      "cc": 99,
+      "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/8b/TVS_XL100.jpg/640px-TVS_XL100.jpg"
+    },
+    {
+      "id": 19,
+      "brand": "Yamaha",
+      "model": "R15",
+      "cc": 155,
+      "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9f/Yamaha_YZF_R15_V3.jpg/640px-Yamaha_YZF_R15_V3.jpg"
+    },
+    {
+      "id": 20,
+      "brand": "Yamaha",
+      "model": "MT-15",
+      "cc": 155,
+      "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c8/Yamaha_MT-15.jpg/640px-Yamaha_MT-15.jpg"
+    },
+    {
+      "id": 21,
+      "brand": "Yamaha",
+      "model": "FZ-S",
+      "cc": 149,
+      "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3a/Yamaha_FZ-S_FI.jpg/640px-Yamaha_FZ-S_FI.jpg"
+    },
+    {
+      "id": 22,
+      "brand": "KTM",
+      "model": "Duke 200",
+      "cc": 199,
+      "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7d/KTM_200_Duke.jpg/640px-KTM_200_Duke.jpg"
+    },
+    {
+      "id": 23,
+      "brand": "KTM",
+      "model": "Duke 250",
+      "cc": 248,
+      "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/0c/KTM_250_Duke.jpg/640px-KTM_250_Duke.jpg"
+    },
+    {
+      "id": 24,
+      "brand": "KTM",
+      "model": "RC 200",
+      "cc": 199,
+      "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a2/KTM_RC_200.jpg/640px-KTM_RC_200.jpg"
+    },
+    {
+      "id": 25,
+      "brand": "Suzuki",
+      "model": "Access 125",
+      "cc": 124,
+      "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4b/Suzuki_Access_125.jpg/640px-Suzuki_Access_125.jpg"
+    },
+    {
+      "id": 26,
+      "brand": "Suzuki",
+      "model": "Gixxer SF",
+      "cc": 155,
+      "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/8e/Suzuki_Gixxer_SF.jpg/640px-Suzuki_Gixxer_SF.jpg"
+    },
+    {
+      "id": 27,
+      "brand": "Mahindra",
+      "model": "Centuro",
+      "cc": 106,
+      "image": "/api/bike-image/Mahindra/Centuro"
+    },
+    {
+      "id": 28,
+      "brand": "Mahindra",
+      "model": "Mojo 300",
+      "cc": 295,
+      "image": "/api/bike-image/Mahindra/Mojo%20300"
+    }
+  ],
+  "categories": [
+    "Engine Parts",
+    "Brake Parts",
+    "Clutch Parts",
+    "Chain and Sprocket",
+    "Electrical Parts",
+    "Batteries",
+    "Tyres and Tubes",
+    "Mirrors",
+    "Lights and Indicators",
+    "Filters",
+    "Accessories",
+    "Lubricants"
+  ],
+  "serviceTypes": [
+    "General Service",
+    "Engine Service",
+    "Oil Change",
+    "Brake Service",
+    "Chain Maintenance",
+    "Battery Service",
+    "Tyre Replacement",
+    "Full Inspection",
+    "Repair and Maintenance"
+  ],
+  "serviceSlots": [
+    "09:00 AM - 11:00 AM",
+    "11:00 AM - 01:00 PM",
+    "02:00 PM - 04:00 PM",
+    "04:00 PM - 06:00 PM"
+  ],
+  "orderStages": [
+    "Order Placed",
+    "Order Confirmed",
+    "Processing",
+    "Shipped",
+    "Out for Delivery",
+    "Delivered"
+  ],
+  "serviceStages": [
+    "Booking Confirmed",
+    "Pickup Scheduled",
+    "Bike Received",
+    "Inspection",
+    "Service in Progress",
+    "Quality Check",
+    "Ready for Delivery",
+    "Completed"
+  ],
+  "mechanics": [
+    {
+      "id": "MEC-1",
+      "name": "Ravi Kumar",
+      "phone": "9811100001",
+      "specialty": "Engine & Transmission",
+      "isAvailable": true
+    },
+    {
+      "id": "MEC-2",
+      "name": "Sneha Patil",
+      "phone": "9811100002",
+      "specialty": "Brakes & Suspension",
+      "isAvailable": true
+    },
+    {
+      "id": "MEC-3",
+      "name": "Arjun Mehta",
+      "phone": "9811100003",
+      "specialty": "Electrical & Diagnostics",
+      "isAvailable": true
+    },
+    {
+      "id": "MEC-4",
+      "name": "Priya Nair",
+      "phone": "9811100004",
+      "specialty": "General Service & Tyres",
+      "isAvailable": true
+    }
+  ],
+  "products": [
+    {
+      "id": "PRD-0001",
+      "sku": "AC-RO-0001",
+      "name": "Royal Enfield Classic 350 M8 Flange Hex Bolt (Pack of 4)",
+      "brand": "Royal Enfield",
+      "compatibleModels": [
+        "Classic 350"
+      ],
+      "yearRange": "2018–2026",
+      "category": "Engine Parts",
+      "isCombo": false,
+      "mrp": 40,
+      "price": 35,
+      "stock": 11,
+      "availability": "In Stock",
+      "image": "/api/part-image/PRD-0001",
+      "description": "High-tensile zinc-plated M8 flange bolts for engine covers and brackets. Compatible with Royal Enfield Classic 350.",
+      "specifications": {
+        "Size": "M8 x 25mm",
+        "Grade": "8.8"
+      }
+    },
+    {
+      "id": "PRD-0002",
+      "sku": "AC-RO-0002",
+      "name": "Royal Enfield Hunter 350 Rear Brake Caliper Bleeder Nipple & Cap",
+      "brand": "Royal Enfield",
+      "compatibleModels": [
+        "Hunter 350"
+      ],
+      "yearRange": "2018–2026",
+      "category": "Brake Parts",
+      "isCombo": false,
+      "mrp": 52,
+      "price": 45,
+      "stock": 12,
+      "availability": "In Stock",
+      "image": "/api/part-image/PRD-0002",
+      "description": "Brass bleeder screw with rubber dust cap for hydraulic disc brakes. Compatible with Royal Enfield Hunter 350.",
+      "specifications": {
+        "Thread": "M8 x 1.25",
+        "Material": "Brass"
+      }
+    },
+    {
+      "id": "PRD-0003",
+      "sku": "AC-RO-0003",
+      "name": "Royal Enfield Bullet 350 Drive Chain Master Lock Link (428H)",
+      "brand": "Royal Enfield",
+      "compatibleModels": [
+        "Bullet 350"
+      ],
+      "yearRange": "2018–2026",
+      "category": "Chain and Sprocket",
+      "isCombo": false,
+      "mrp": 75,
+      "price": 65,
+      "stock": 13,
+      "availability": "In Stock",
+      "image": "/api/part-image/PRD-0003",
+      "description": "Heavy-duty clip-type master link for quick roadside chain repair. Compatible with Royal Enfield Bullet 350.",
+      "specifications": {
+        "Pitch": "428H",
+        "Type": "Clip Lock"
+      }
+    },
+    {
+      "id": "PRD-0004",
+      "sku": "AC-RO-0004",
+      "name": "Royal Enfield Meteor 350 10A / 15A Blade Fuse Assortment (5 Pcs)",
+      "brand": "Royal Enfield",
+      "compatibleModels": [
+        "Meteor 350"
+      ],
+      "yearRange": "2018–2026",
+      "category": "Electrical Parts",
+      "isCombo": false,
+      "mrp": 46,
+      "price": 40,
+      "stock": 14,
+      "availability": "In Stock",
+      "image": "/api/part-image/PRD-0004",
+      "description": "Color-coded automotive blade fuses for headlamp, horn, and ECU circuits. Compatible with Royal Enfield Meteor 350.",
+      "specifications": {
+        "Rating": "10A / 15A",
+        "Pack": "5 Pcs"
+      }
+    },
+    {
+      "id": "PRD-0005",
+      "sku": "AC-BA-0005",
+      "name": "Bajaj Pulsar NS200 Tubeless Tyre Brass Valve Stem",
+      "brand": "Bajaj",
+      "compatibleModels": [
+        "Pulsar NS200"
+      ],
+      "yearRange": "2018–2026",
+      "category": "Tyres and Tubes",
+      "isCombo": false,
+      "mrp": 98,
+      "price": 85,
+      "stock": 15,
+      "availability": "In Stock",
+      "image": "/api/part-image/PRD-0005",
+      "description": "Leak-proof snap-in tubeless valve stem with dust cap. Compatible with Bajaj Pulsar NS200.",
+      "specifications": {
+        "Type": "TR412",
+        "Material": "Brass/Rubber"
+      }
+    },
+    {
+      "id": "PRD-0006",
+      "sku": "AC-BA-0006",
+      "name": "Bajaj Pulsar N160 Fairing & Number Plate Screw Kit (6 Pcs)",
+      "brand": "Bajaj",
+      "compatibleModels": [
+        "Pulsar N160"
+      ],
+      "yearRange": "2018–2026",
+      "category": "Accessories",
+      "isCombo": false,
+      "mrp": 63,
+      "price": 55,
+      "stock": 16,
+      "availability": "In Stock",
+      "image": "/api/part-image/PRD-0006",
+      "description": "Stainless steel Allen screws with nylon washers. Compatible with Bajaj Pulsar N160.",
+      "specifications": {
+        "Material": "SS304",
+        "Pack": "6 Pcs"
+      }
+    },
+    {
+      "id": "PRD-0007",
+      "sku": "AC-BA-0007",
+      "name": "Bajaj Dominar 400 Clutch Cable Brass End-Cap & Barrel",
+      "brand": "Bajaj",
+      "compatibleModels": [
+        "Dominar 400"
+      ],
+      "yearRange": "2018–2026",
+      "category": "Clutch Parts",
+      "isCombo": false,
+      "mrp": 29,
+      "price": 25,
+      "stock": 17,
+      "availability": "In Stock",
+      "image": "/api/part-image/PRD-0007",
+      "description": "Replacement cable nipple and adjuster barrel for clutch/throttle cables. Compatible with Bajaj Dominar 400.",
+      "specifications": {
+        "Material": "Brass",
+        "Fit": "Universal"
+      }
+    },
+    {
+      "id": "PRD-0008",
+      "sku": "AC-HE-0008",
+      "name": "Hero Splendor Plus Drain Plug Copper Crush Washer (Set of 5)",
+      "brand": "Hero",
+      "compatibleModels": [
+        "Splendor Plus"
+      ],
+      "yearRange": "2018–2026",
+      "category": "Engine Parts",
+      "isCombo": false,
+      "mrp": 23,
+      "price": 20,
+      "stock": 18,
+      "availability": "In Stock",
+      "image": "/api/part-image/PRD-0008",
+      "description": "Annealed copper washers for leak-free engine oil drain plugs. Compatible with Hero Splendor Plus.",
+      "specifications": {
+        "ID": "12mm",
+        "Pack": "5 Pcs"
+      }
+    },
+    {
+      "id": "PRD-0009",
+      "sku": "AC-HE-0009",
+      "name": "Hero HF Deluxe OEM Oil Filter Cartridge",
+      "brand": "Hero",
+      "compatibleModels": [
+        "HF Deluxe"
+      ],
+      "yearRange": "2018–2026",
+      "category": "Filters",
+      "isCombo": false,
+      "mrp": 213,
+      "price": 185,
+      "stock": 19,
+      "availability": "In Stock",
+      "image": "/api/part-image/PRD-0009",
+      "description": "Micro-glass oil filter that traps fine metallic wear particles. Compatible with Hero HF Deluxe.",
+      "specifications": {
+        "Media": "Micro-Glass",
+        "Interval": "5,000 km"
+      }
+    },
+    {
+      "id": "PRD-0010",
+      "sku": "AC-HE-0010",
+      "name": "Hero Xtreme 160R Iridium-Tipped Spark Plug",
+      "brand": "Hero",
+      "compatibleModels": [
+        "Xtreme 160R"
+      ],
+      "yearRange": "2018–2026",
+      "category": "Engine Parts",
+      "isCombo": false,
+      "mrp": 339,
+      "price": 295,
+      "stock": 20,
+      "availability": "In Stock",
+      "image": "/api/part-image/PRD-0010",
+      "description": "Resistor spark plug for crisp cold starts and clean combustion. Compatible with Hero Xtreme 160R.",
+      "specifications": {
+        "Thread": "10mm / 12mm",
+        "Gap": "0.8mm"
+      }
+    },
+    {
+      "id": "PRD-0011",
+      "sku": "AC-HO-0011",
+      "name": "Honda Activa Low-Friction PTFE Clutch Cable",
+      "brand": "Honda",
+      "compatibleModels": [
+        "Activa"
+      ],
+      "yearRange": "2018–2026",
+      "category": "Clutch Parts",
+      "isCombo": false,
+      "mrp": 368,
+      "price": 320,
+      "stock": 21,
+      "availability": "In Stock",
+      "image": "/api/part-image/PRD-0011",
+      "description": "Pre-lubricated inner wire with factory-style end fittings. Compatible with Honda Activa.",
+      "specifications": {
+        "Lining": "PTFE",
+        "Length": "OEM Spec"
+      }
+    },
+    {
+      "id": "PRD-0012",
+      "sku": "AC-HO-0012",
+      "name": "Honda Shine 125 Rear Drum Brake Shoe Set",
+      "brand": "Honda",
+      "compatibleModels": [
+        "Shine 125"
+      ],
+      "yearRange": "2018–2026",
+      "category": "Brake Parts",
+      "isCombo": false,
+      "mrp": 506,
+      "price": 440,
+      "stock": 22,
+      "availability": "In Stock",
+      "image": "/api/part-image/PRD-0012",
+      "description": "Asbestos-free bonded brake shoes for progressive rear braking. Compatible with Honda Shine 125.",
+      "specifications": {
+        "Diameter": "130mm",
+        "Position": "Rear"
+      }
+    },
+    {
+      "id": "PRD-0013",
+      "sku": "AC-HO-0013",
+      "name": "Honda SP 125 High-Flow Pleated Air Filter",
+      "brand": "Honda",
+      "compatibleModels": [
+        "SP 125"
+      ],
+      "yearRange": "2018–2026",
+      "category": "Filters",
+      "isCombo": false,
+      "mrp": 552,
+      "price": 480,
+      "stock": 23,
+      "availability": "In Stock",
+      "image": "/api/part-image/PRD-0013",
+      "description": "High-efficiency pleated air filter element for cleaner intake airflow. Compatible with Honda SP 125.",
+      "specifications": {
+        "Media": "Pleated Paper",
+        "Interval": "10,000 km"
+      }
+    },
+    {
+      "id": "PRD-0014",
+      "sku": "AC-HO-0014",
+      "name": "Honda Hornet 2.0 Sintered Front Disc Brake Pads",
+      "brand": "Honda",
+      "compatibleModels": [
+        "Hornet 2.0"
+      ],
+      "yearRange": "2018–2026",
+      "category": "Brake Parts",
+      "isCombo": false,
+      "mrp": 793,
+      "price": 690,
+      "stock": 24,
+      "availability": "In Stock",
+      "image": "/api/part-image/PRD-0014",
+      "description": "High-friction sintered front brake pads with low dust and fade resistance. Compatible with Honda Hornet 2.0.",
+      "specifications": {
+        "Compound": "Sintered",
+        "Position": "Front"
+      }
+    },
+    {
+      "id": "PRD-0015",
+      "sku": "AC-TV-0015",
+      "name": "TVS Apache RTR 160 10W-40 Full Synthetic Engine Oil (1L)",
+      "brand": "TVS",
+      "compatibleModels": [
+        "Apache RTR 160"
+      ],
+      "yearRange": "2018–2026",
+      "category": "Lubricants",
+      "isCombo": false,
+      "mrp": 736,
+      "price": 640,
+      "stock": 25,
+      "availability": "In Stock",
+      "image": "/api/part-image/PRD-0015",
+      "description": "JASO MA2 certified synthetic oil for high-RPM engine & wet-clutch protection. Compatible with TVS Apache RTR 160.",
+      "specifications": {
+        "Grade": "10W-40",
+        "Standard": "API SN / JASO MA2"
+      }
+    },
+    {
+      "id": "PRD-0016",
+      "sku": "AC-TV-0016",
+      "name": "TVS Apache RTR 200 Sequential LED Indicator Pair",
+      "brand": "TVS",
+      "compatibleModels": [
+        "Apache RTR 200"
+      ],
+      "yearRange": "2018–2026",
+      "category": "Lights and Indicators",
+      "isCombo": false,
+      "mrp": 667,
+      "price": 580,
+      "stock": 26,
+      "availability": "In Stock",
+      "image": "/api/part-image/PRD-0016",
+      "description": "Waterproof amber LED turn signals with flexible rubber stems. Compatible with TVS Apache RTR 200.",
+      "specifications": {
+        "Voltage": "12V DC",
+        "Rating": "IP67"
+      }
+    },
+    {
+      "id": "PRD-0017",
+      "sku": "AC-TV-0017",
+      "name": "TVS Raider 125 Anti-Glare Rear View Mirror Pair",
+      "brand": "TVS",
+      "compatibleModels": [
+        "Raider 125"
+      ],
+      "yearRange": "2018–2026",
+      "category": "Mirrors",
+      "isCombo": false,
+      "mrp": 874,
+      "price": 760,
+      "stock": 27,
+      "availability": "In Stock",
+      "image": "/api/part-image/PRD-0017",
+      "description": "Wide-angle convex mirrors with vibration-damped stems. Compatible with TVS Raider 125.",
+      "specifications": {
+        "Glass": "Anti-Glare",
+        "Set": "Left + Right"
+      }
+    },
+    {
+      "id": "PRD-0018",
+      "sku": "AC-TV-0018",
+      "name": "TVS XL100 12V 5Ah AGM Maintenance-Free Battery",
+      "brand": "TVS",
+      "compatibleModels": [
+        "XL100"
+      ],
+      "yearRange": "2018–2026",
+      "category": "Batteries",
+      "isCombo": false,
+      "mrp": 1713,
+      "price": 1490,
+      "stock": 10,
+      "availability": "In Stock",
+      "image": "/api/part-image/PRD-0018",
+      "description": "Sealed AGM battery with high cold-cranking amps. Compatible with TVS XL100.",
+      "specifications": {
+        "Capacity": "12V 5Ah",
+        "Warranty": "24 Months"
+      }
+    },
+    {
+      "id": "PRD-0019",
+      "sku": "AC-YA-0019",
+      "name": "Yamaha R15 Complete Clutch Plate Assembly",
+      "brand": "Yamaha",
+      "compatibleModels": [
+        "R15"
+      ],
+      "yearRange": "2018–2026",
+      "category": "Clutch Parts",
+      "isCombo": false,
+      "mrp": 1932,
+      "price": 1680,
+      "stock": 11,
+      "availability": "In Stock",
+      "image": "/api/part-image/PRD-0019",
+      "description": "Friction and steel clutch plate kit for smooth gear shifts. Compatible with Yamaha R15.",
+      "specifications": {
+        "Plates": "5+4 Kit",
+        "Type": "Wet Multi-Plate"
+      }
+    },
+    {
+      "id": "PRD-0020",
+      "sku": "AC-YA-0020",
+      "name": "Yamaha MT-15 O-Ring Drive Chain & Sprocket Kit",
+      "brand": "Yamaha",
+      "compatibleModels": [
+        "MT-15"
+      ],
+      "yearRange": "2018–2026",
+      "category": "Chain and Sprocket",
+      "isCombo": false,
+      "mrp": 2519,
+      "price": 2190,
+      "stock": 12,
+      "availability": "In Stock",
+      "image": "/api/part-image/PRD-0020",
+      "description": "Hardened steel sprockets paired with a sealed O-ring drive chain. Compatible with Yamaha MT-15.",
+      "specifications": {
+        "Pitch": "428H / 520",
+        "Type": "Sealed O-Ring"
+      }
+    },
+    {
+      "id": "PRD-0021",
+      "sku": "AC-YA-0021",
+      "name": "Yamaha FZ-S All-Weather Tubeless Front Tyre (90/90-17)",
+      "brand": "Yamaha",
+      "compatibleModels": [
+        "FZ-S"
+      ],
+      "yearRange": "2018–2026",
+      "category": "Tyres and Tubes",
+      "isCombo": false,
+      "mrp": 2818,
+      "price": 2450,
+      "stock": 13,
+      "availability": "In Stock",
+      "image": "/api/part-image/PRD-0021",
+      "description": "High-grip tubeless front tyre engineered for wet and dry Indian roads. Compatible with Yamaha FZ-S.",
+      "specifications": {
+        "Size": "90/90-17",
+        "Type": "Tubeless"
+      }
+    },
+    {
+      "id": "PRD-0022",
+      "sku": "AC-KT-0022",
+      "name": "KTM Duke 200 Sport Touring Rear Tyre (130/70-17)",
+      "brand": "KTM",
+      "compatibleModels": [
+        "Duke 200"
+      ],
+      "yearRange": "2018–2026",
+      "category": "Tyres and Tubes",
+      "isCombo": false,
+      "mrp": 3783,
+      "price": 3290,
+      "stock": 14,
+      "availability": "In Stock",
+      "image": "/api/part-image/PRD-0022",
+      "description": "Dual-compound rear tyre offering long tread life and cornering stability. Compatible with KTM Duke 200.",
+      "specifications": {
+        "Size": "130/70-17",
+        "Type": "Tubeless"
+      }
+    },
+    {
+      "id": "PRD-0023",
+      "sku": "AC-KT-0023",
+      "name": "KTM Duke 250 Complete Periodic Service Combo Pack (Oil + Air + Oil Filter + Spark Plug)",
+      "brand": "KTM",
+      "compatibleModels": [
+        "Duke 250"
+      ],
+      "yearRange": "2018–2026",
+      "category": "Accessories",
+      "isCombo": true,
+      "mrp": 1369,
+      "price": 1190,
+      "stock": 15,
+      "availability": "In Stock",
+      "image": "/api/part-image/PRD-0023",
+      "description": "All-in-one periodic service combo pack with 10W-40 oil, air filter, oil filter, and spark plug. Compatible with KTM Duke 250.",
+      "specifications": {
+        "Type": "Combo Deal",
+        "Savings": "15% Off"
+      }
+    },
+    {
+      "id": "PRD-0024",
+      "sku": "AC-KT-0024",
+      "name": "KTM RC 200 Front & Rear Brake Overhaul Combo (Pads + Shoes + DOT4 Fluid)",
+      "brand": "KTM",
+      "compatibleModels": [
+        "RC 200"
+      ],
+      "yearRange": "2018–2026",
+      "category": "Brake Parts",
+      "isCombo": true,
+      "mrp": 1483,
+      "price": 1290,
+      "stock": 16,
+      "availability": "In Stock",
+      "image": "/api/part-image/PRD-0024",
+      "description": "Complete front disc pad, rear shoe, and DOT 4 brake fluid combo. Compatible with KTM RC 200.",
+      "specifications": {
+        "Type": "Combo Deal",
+        "Savings": "12% Off"
+      }
+    },
+    {
+      "id": "PRD-0025",
+      "sku": "AC-SU-0025",
+      "name": "Suzuki Access 125 M8 Flange Hex Bolt (Pack of 4)",
+      "brand": "Suzuki",
+      "compatibleModels": [
+        "Access 125"
+      ],
+      "yearRange": "2018–2026",
+      "category": "Engine Parts",
+      "isCombo": false,
+      "mrp": 40,
+      "price": 35,
+      "stock": 17,
+      "availability": "In Stock",
+      "image": "/api/part-image/PRD-0025",
+      "description": "High-tensile zinc-plated M8 flange bolts for engine covers and brackets. Compatible with Suzuki Access 125.",
+      "specifications": {
+        "Size": "M8 x 25mm",
+        "Grade": "8.8"
+      }
+    },
+    {
+      "id": "PRD-0026",
+      "sku": "AC-SU-0026",
+      "name": "Suzuki Gixxer SF Rear Brake Caliper Bleeder Nipple & Cap",
+      "brand": "Suzuki",
+      "compatibleModels": [
+        "Gixxer SF"
+      ],
+      "yearRange": "2018–2026",
+      "category": "Brake Parts",
+      "isCombo": false,
+      "mrp": 52,
+      "price": 45,
+      "stock": 18,
+      "availability": "In Stock",
+      "image": "/api/part-image/PRD-0026",
+      "description": "Brass bleeder screw with rubber dust cap for hydraulic disc brakes. Compatible with Suzuki Gixxer SF.",
+      "specifications": {
+        "Thread": "M8 x 1.25",
+        "Material": "Brass"
+      }
+    },
+    {
+      "id": "PRD-0027",
+      "sku": "AC-MA-0027",
+      "name": "Mahindra Centuro Drive Chain Master Lock Link (428H)",
+      "brand": "Mahindra",
+      "compatibleModels": [
+        "Centuro"
+      ],
+      "yearRange": "2018–2026",
+      "category": "Chain and Sprocket",
+      "isCombo": false,
+      "mrp": 75,
+      "price": 65,
+      "stock": 19,
+      "availability": "In Stock",
+      "image": "/api/part-image/PRD-0027",
+      "description": "Heavy-duty clip-type master link for quick roadside chain repair. Compatible with Mahindra Centuro.",
+      "specifications": {
+        "Pitch": "428H",
+        "Type": "Clip Lock"
+      }
+    },
+    {
+      "id": "PRD-0028",
+      "sku": "AC-MA-0028",
+      "name": "Mahindra Mojo 300 10A / 15A Blade Fuse Assortment (5 Pcs)",
+      "brand": "Mahindra",
+      "compatibleModels": [
+        "Mojo 300"
+      ],
+      "yearRange": "2018–2026",
+      "category": "Electrical Parts",
+      "isCombo": false,
+      "mrp": 46,
+      "price": 40,
+      "stock": 20,
+      "availability": "In Stock",
+      "image": "/api/part-image/PRD-0028",
+      "description": "Color-coded automotive blade fuses for headlamp, horn, and ECU circuits. Compatible with Mahindra Mojo 300.",
+      "specifications": {
+        "Rating": "10A / 15A",
+        "Pack": "5 Pcs"
+      }
+    }
+  ],
+  "orders": [
+    {
+      "id": "ORD-2026-1001",
+      "userId": "USR-1001",
+      "customerName": "Aarav Sharma",
+      "email": "rider@autocare.in",
+      "phone": "9820012345",
+      "deliveryAddress": "14 MG Road, Indiranagar, Bengaluru - 560038",
+      "deliveryOption": "Standard",
+      "paymentMethod": "COD",
+      "paymentStatus": "Pending",
+      "items": [
+        {
+          "productId": "PRD-0001",
+          "name": "Royal Enfield Classic 350 Cylinder Piston & Ring Kit",
+          "quantity": 1,
+          "unitPrice": 3540
+        }
+      ],
+      "subtotal": 3540,
+      "deliveryCharge": 0,
+      "gstAmount": 637,
+      "totalAmount": 4177,
+      "status": "Order Confirmed",
+      "history": [
+        {
+          "status": "Order Placed",
+          "changedAt": "2026-12-09T11:23:41.730Z"
+        },
+        {
+          "status": "Order Confirmed",
+          "changedAt": "2026-12-10T11:23:41.730Z"
+        }
+      ],
+      "createdAt": "2026-12-09T11:23:41.730Z"
+    }
+  ],
+  "bookings": [
+    {
+      "id": "BK-2026-1001",
+      "userId": "USR-1001",
+      "customerName": "Aarav Sharma",
+      "phone": "9820012345",
+      "email": "rider@autocare.in",
+      "brand": "Royal Enfield",
+      "model": "Classic 350",
+      "registrationNumber": "KA-01-AB-1234",
+      "serviceType": "General Service",
+      "serviceDescription": "Periodic 5000km service with chain tensioning.",
+      "preferredDate": "2026-12-15",
+      "timeSlot": "09:00 AM - 11:00 AM",
+      "address": "14 MG Road, Indiranagar, Bengaluru",
+      "pickupDrop": true,
+      "mechanicId": "MEC-1",
+      "mechanicName": "Ravi Kumar",
+      "estimatedCompletion": "2026-12-15",
+      "status": "Service in Progress",
+      "history": [
+        {
+          "status": "Booking Confirmed",
+          "changedAt": "2026-12-09T11:23:41.730Z"
+        }
+      ],
+      "createdAt": "2026-12-09T11:23:41.730Z"
+    }
+  ],
+  "feedback": [
+    {
+      "id": "FB-1001",
+      "userId": "USR-1001",
+      "referenceId": "ORD-2026-1001",
+      "referenceType": "product",
+      "customerName": "Aarav Sharma",
+      "rating": 5,
+      "comment": "Genuine Royal Enfield piston kit, fast delivery and great packaging.",
+      "createdAt": "2026-12-09T23:23:41.730Z"
+    }
+  ],
+  "emailVerifications": [
+    {
+      "id": "EV-265985",
+      "userId": "USR-265850",
+      "email": "deginalshruti@gmail.com",
+      "otpHash": "$2a$08$ijec6XEO3W/Z1WNmcGZb0OWKVek7jM3oBApWwjf2kPJZMT1lmHZXm",
+      "expiresAt": "2026-12-10T11:41:06.016Z",
+      "attempts": 0,
+      "verifiedAt": null,
+      "createdAt": "2026-12-10T11:31:06.016Z"
+    }
+  ],
+  "otpVerifications": [],
+  "notificationLogs": [
+    {
+      "id": "NTF-656514-636",
+      "userId": "USR-1001",
+      "recipientEmail": "rider@autocare.in",
+      "recipientPhone": null,
+      "channel": "email",
+      "notificationType": "login_alert",
+      "title": "New AutoCare Login Detected",
+      "referenceId": "USR-1001",
+      "dedupeKey": null,
+      "status": "failed",
+      "errorMessage": "SMTP credentials not configured (SMTP_HOST, SMTP_USER, SMTP_PASSWORD).",
+      "isRead": false,
+      "createdAt": "2026-12-10T11:37:36.514Z"
+    },
+    {
+      "id": "NTF-277593-963",
+      "userId": "USR-265850",
+      "recipientEmail": "deginalshruti@gmail.com",
+      "recipientPhone": null,
+      "channel": "email",
+      "notificationType": "login_alert",
+      "title": "New AutoCare Login Detected",
+      "referenceId": "USR-265850",
+      "dedupeKey": null,
+      "status": "failed",
+      "errorMessage": "SMTP credentials not configured (SMTP_HOST, SMTP_USER, SMTP_PASSWORD).",
+      "isRead": true,
+      "createdAt": "2026-12-10T11:31:17.593Z"
+    },
+    {
+      "id": "NTF-266024-989",
+      "userId": "USR-265850",
+      "recipientEmail": "deginalshruti@gmail.com",
+      "recipientPhone": null,
+      "channel": "email",
+      "notificationType": "email_verification",
+      "title": "Verify Your AutoCare Email",
+      "referenceId": "USR-265850",
+      "dedupeKey": null,
+      "status": "failed",
+      "errorMessage": "SMTP credentials not configured (SMTP_HOST, SMTP_USER, SMTP_PASSWORD).",
+      "isRead": true,
+      "createdAt": "2026-12-10T11:31:06.024Z"
+    }
+  ],
+  "notificationJobs": [
+    {
+      "id": "JOB-656514",
+      "logId": "NTF-656514-636",
+      "payload": {
+        "subject": "AutoCare Account Login Notification",
+        "html": "<!DOCTYPE html>\n<html>\n<head><meta charset=\"utf-8\"><title>New AutoCare Login Detected</title></head>\n<body style=\"margin:0;padding:24px;background:#060919;font-family:Segoe UI,Arial,sans-serif;color:#f1f5f9;\">\n  <div style=\"max-width:600px;margin:0 auto;background:#0a102a;border:1px solid #26d9d0;border-radius:14px;overflow:hidden;\">\n    <div style=\"background:linear-gradient(90deg,#26d9d0,#7c3aed,#d946ef);padding:18px 24px;color:#060919;\">\n      <strong style=\"font-size:20px;letter-spacing:0.04em;\">AUTOCARE</strong>\n      <div style=\"font-size:12px;font-weight:600;\">Your Ride, Our Care</div>\n    </div>\n    <div style=\"padding:24px;line-height:1.6;color:#e2e8f0;\">\n      <p>Hi <strong>Aarav Sharma</strong>,</p><p>Your AutoCare account (<strong>rider@autocare.in</strong>) was logged into on <strong>12/10/2026</strong> at <strong>5:07:36 PM</strong>.</p><p>If this wasn't you, please reset your password immediately.</p>\n    </div>\n    <div style=\"padding:14px 24px;background:#050816;font-size:12px;color:#94a3b8;text-align:center;\">\n      AutoCare Support • support@autocare.in • This is an automated transactional notification.\n    </div>\n  </div>\n</body>\n</html>",
+        "text": "Hi Aarav Sharma, your AutoCare account (rider@autocare.in) was logged into on 12/10/2026 at 5:07:36 PM."
+      },
+      "attempts": 1,
+      "maxAttempts": 3,
+      "status": "failed",
+      "createdAt": "2026-12-10T11:37:36.514Z"
+    },
+    {
+      "id": "JOB-277593",
+      "logId": "NTF-277593-963",
+      "payload": {
+        "subject": "AutoCare Account Login Notification",
+        "html": "<!DOCTYPE html>\n<html>\n<head><meta charset=\"utf-8\"><title>New AutoCare Login Detected</title></head>\n<body style=\"margin:0;padding:24px;background:#060919;font-family:Segoe UI,Arial,sans-serif;color:#f1f5f9;\">\n  <div style=\"max-width:600px;margin:0 auto;background:#0a102a;border:1px solid #26d9d0;border-radius:14px;overflow:hidden;\">\n    <div style=\"background:linear-gradient(90deg,#26d9d0,#7c3aed,#d946ef);padding:18px 24px;color:#060919;\">\n      <strong style=\"font-size:20px;letter-spacing:0.04em;\">AUTOCARE</strong>\n      <div style=\"font-size:12px;font-weight:600;\">Your Ride, Our Care</div>\n    </div>\n    <div style=\"padding:24px;line-height:1.6;color:#e2e8f0;\">\n      <p>Hi <strong>Shruti Deginal</strong>,</p><p>Your AutoCare account (<strong>deginalshruti@gmail.com</strong>) was logged into on <strong>12/10/2026</strong> at <strong>5:01:17 PM</strong>.</p><p>If this wasn't you, please reset your password immediately.</p>\n    </div>\n    <div style=\"padding:14px 24px;background:#050816;font-size:12px;color:#94a3b8;text-align:center;\">\n      AutoCare Support • support@autocare.in • This is an automated transactional notification.\n    </div>\n  </div>\n</body>\n</html>",
+        "text": "Hi Shruti Deginal, your AutoCare account (deginalshruti@gmail.com) was logged into on 12/10/2026 at 5:01:17 PM."
+      },
+      "attempts": 1,
+      "maxAttempts": 3,
+      "status": "failed",
+      "createdAt": "2026-12-10T11:31:17.593Z"
+    },
+    {
+      "id": "JOB-266024",
+      "logId": "NTF-266024-989",
+      "payload": {
+        "subject": "AutoCare Email Verification OTP",
+        "html": "<!DOCTYPE html>\n<html>\n<head><meta charset=\"utf-8\"><title>Verify Your AutoCare Email</title></head>\n<body style=\"margin:0;padding:24px;background:#060919;font-family:Segoe UI,Arial,sans-serif;color:#f1f5f9;\">\n  <div style=\"max-width:600px;margin:0 auto;background:#0a102a;border:1px solid #26d9d0;border-radius:14px;overflow:hidden;\">\n    <div style=\"background:linear-gradient(90deg,#26d9d0,#7c3aed,#d946ef);padding:18px 24px;color:#060919;\">\n      <strong style=\"font-size:20px;letter-spacing:0.04em;\">AUTOCARE</strong>\n      <div style=\"font-size:12px;font-weight:600;\">Your Ride, Our Care</div>\n    </div>\n    <div style=\"padding:24px;line-height:1.6;color:#e2e8f0;\">\n      <p>Hi <strong>Shruti Deginal</strong>,</p><p>Your AutoCare email verification OTP is:</p><h2 style=\"color:#26d9d0;letter-spacing:4px;\">983069</h2><p>This code expires in 10 minutes.</p>\n    </div>\n    <div style=\"padding:14px 24px;background:#050816;font-size:12px;color:#94a3b8;text-align:center;\">\n      AutoCare Support • support@autocare.in • This is an automated transactional notification.\n    </div>\n  </div>\n</body>\n</html>",
+        "text": "Hi Shruti Deginal, your AutoCare email verification OTP is 983069. It expires in 10 minutes."
+      },
+      "attempts": 1,
+      "maxAttempts": 3,
+      "status": "failed",
+      "createdAt": "2026-12-10T11:31:06.024Z"
+    }
+  ],
+  "wishlists": [
+    {
+      "id": "WL-656569",
+      "userId": "USR-1001",
+      "productId": "PRD-0001",
+      "name": "Royal Enfield Classic 350 M8 Flange Hex Bolt (Pack of 4)",
+      "price": 35,
+      "image": "/api/part-image/PRD-0001",
+      "createdAt": "2026-12-10T11:37:36.569Z"
+    }
+  ]
+}

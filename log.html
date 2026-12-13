@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Account – Login | AutoCare</title>
+    <link rel="icon" type="image/webp" href="logo.webp">
+    <link rel="stylesheet" href="./autocare.css">
+    <script src="./autocare.js" defer></script>
+</head>
+<body>
+    <div id="ac-site-header"></div>
+
+    <main class="ac-page">
+        <div class="ac-container" style="max-width:460px;">
+            <section class="ac-card">
+                <h1 style="font-size:1.5rem;margin-bottom:6px;">Login to AutoCare</h1>
+                <p style="color:var(--ac-muted);font-size:13.5px;margin-bottom:18px;">Access your orders, service bookings, and garage dashboard.</p>
+                <div id="login-alert" class="ac-alert"></div>
+                <form id="login-form">
+                    <div class="ac-form-group">
+                        <label for="login-email">Email</label>
+                        <input id="login-email" type="email" class="ac-input" required placeholder="rider@autocare.in">
+                    </div>
+                    <div class="ac-form-group">
+                        <label for="login-password">Password</label>
+                        <input id="login-password" type="password" class="ac-input" required placeholder="Enter password">
+                    </div>
+                    <button type="submit" class="ac-btn ac-btn-primary" style="width:100%;">Login</button>
+                </form>
+                <p style="margin-top:14px;font-size:13px;color:var(--ac-muted);text-align:center;">
+                    New to AutoCare? <a href="./signup.html" style="color:var(--ac-cyan);text-decoration:underline;">Create an account</a>
+                </p>
+            </section>
+        </div>
+    </main>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", async () => {
+            AutoCare.renderHeader("");
+            const existingUser = await AutoCare.syncSession();
+            if (existingUser) {
+                window.location.href = "./index.html";
+                return;
+            }
+            const alertEl = document.getElementById("login-alert");
+            document.getElementById("login-form").addEventListener("submit", async (e) => {
+                e.preventDefault();
+                alertEl.className = "ac-alert";
+                try {
+                    const { token, user } = await AutoCare.api("/api/auth/login", {
+                        method: "POST",
+                        body: JSON.stringify({
+                            email: document.getElementById("login-email").value,
+                            password: document.getElementById("login-password").value
+                        })
+                    });
+                    AutoCare.setSession(token, user);
+                    const params = new URLSearchParams(window.location.search);
+                    const redirect = params.get("redirect");
+                    window.location.href = redirect || (user.role === "admin" ? "./admin.html" : "./index.html");
+                } catch (err) {
+                    alertEl.className = "ac-alert error show";
+                    alertEl.textContent = err.message;
+                }
+            });
+        });
+    </script>
+</body>
+</html>

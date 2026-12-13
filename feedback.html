@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Feedback &amp; Ratings | AutoCare</title>
+    <link rel="icon" type="image/webp" href="logo.webp">
+    <link rel="stylesheet" href="./autocare.css">
+    <script src="./autocare.js" defer></script>
+</head>
+<body>
+    <div id="ac-site-header"></div>
+
+    <main class="ac-page">
+        <div class="ac-container">
+            <section class="ac-hero-banner">
+                <h1>Customer Feedback &amp; Ratings</h1>
+                <p>Share your experience after your service is completed or your spare-parts order is delivered.</p>
+            </section>
+
+            <div class="ac-grid-2">
+                <section class="ac-card">
+                    <h2 style="font-size:1.2rem;margin-bottom:14px;">Submit Your Review</h2>
+                    <div id="fb-alert" class="ac-alert"></div>
+                    <form id="fb-form">
+                        <div class="ac-form-group">
+                            <label for="fb-ref">Booking ID or Order ID *</label>
+                            <input id="fb-ref" class="ac-input" required placeholder="e.g. BK-2026-1002 or ORD-2026-1001">
+                        </div>
+                        <div class="ac-form-group">
+                            <label for="fb-name">Your Name *</label>
+                            <input id="fb-name" class="ac-input" required placeholder="Enter your name">
+                        </div>
+                        <div class="ac-form-group">
+                            <label for="fb-rating">Rating (1 to 5 Stars) *</label>
+                            <select id="fb-rating" class="ac-select" required>
+                                <option value="5">★★★★★ (5 - Excellent)</option>
+                                <option value="4">★★★★☆ (4 - Very Good)</option>
+                                <option value="3">★★★☆☆ (3 - Good)</option>
+                                <option value="2">★★☆☆☆ (2 - Fair)</option>
+                                <option value="1">★☆☆☆☆ (1 - Poor)</option>
+                            </select>
+                        </div>
+                        <div class="ac-form-group">
+                            <label for="fb-comment">Your Feedback *</label>
+                            <textarea id="fb-comment" class="ac-textarea" rows="3" required placeholder="Tell us about the service quality or spare parts..."></textarea>
+                        </div>
+                        <button type="submit" class="ac-btn ac-btn-primary" style="width:100%;">Submit Review</button>
+                    </form>
+                </section>
+
+                <section class="ac-card">
+                    <h2 style="font-size:1.2rem;margin-bottom:14px;">Recent Customer Reviews</h2>
+                    <div id="fb-list"></div>
+                </section>
+            </div>
+        </div>
+    </main>
+
+    <footer class="ac-footer">
+        <div class="ac-container">AutoCare – Automobile Management System • Your Ride, Our Care</div>
+    </footer>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", async () => {
+            AutoCare.renderHeader("feedback");
+            const listEl = document.getElementById("fb-list");
+            const alertEl = document.getElementById("fb-alert");
+            const user = AutoCare.getUser();
+            if (user) document.getElementById("fb-name").value = user.name || "";
+
+            async function loadFeedback() {
+                const { feedback } = await AutoCare.api("/api/feedback");
+                if (!feedback.length) {
+                    listEl.innerHTML = `<p style="color:var(--ac-muted);">No reviews yet.</p>`;
+                    return;
+                }
+                listEl.innerHTML = feedback.map(f => `
+                    <div style="padding:12px 0;border-bottom:1px solid rgba(148,163,184,0.16);">
+                        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+                            <strong>${f.customerName}</strong>
+                            <span style="color:#fbbf24;">${"★".repeat(f.rating)}${"☆".repeat(5 - f.rating)}</span>
+                        </div>
+                        <div style="font-size:12px;color:var(--ac-cyan);margin-bottom:4px;">Ref: ${f.bookingId}</div>
+                        <p style="font-size:13.5px;color:#cbd5e1;">${f.comment}</p>
+                    </div>
+                `).join("");
+            }
+
+            document.getElementById("fb-form").addEventListener("submit", async (e) => {
+                e.preventDefault();
+                alertEl.className = "ac-alert";
+                try {
+                    await AutoCare.api("/api/feedback", {
+                        method: "POST",
+                        body: JSON.stringify({
+                            referenceId: document.getElementById("fb-ref").value,
+                            customerName: document.getElementById("fb-name").value,
+                            email: user ? user.email : "",
+                            rating: Number(document.getElementById("fb-rating").value),
+                            comment: document.getElementById("fb-comment").value
+                        })
+                    });
+                    e.target.reset();
+                    if (user) document.getElementById("fb-name").value = user.name || "";
+                    alertEl.className = "ac-alert success show";
+                    alertEl.textContent = "Thank you! Your feedback has been submitted.";
+                    await loadFeedback();
+                } catch (err) {
+                    alertEl.className = "ac-alert error show";
+                    alertEl.textContent = err.message;
+                }
+            });
+
+            await loadFeedback();
+        });
+    </script>
+</body>
+</html>

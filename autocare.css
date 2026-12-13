@@ -1,0 +1,402 @@
+/* =========================================================
+   AUTOCARE — AUTOMOBILE MANAGEMENT SYSTEM
+   Theme: Midnight Navy Blue + Cyan + Violet + Magenta + Pink Smoky Gradient
+   ========================================================= */
+
+:root {
+    --ac-bg-deep: #060919;
+    --ac-bg-navy: #0a102a;
+    --ac-bg-card: rgba(13, 20, 48, 0.86);
+    --ac-border: rgba(38, 217, 208, 0.24);
+    --ac-cyan: #26d9d0;
+    --ac-violet: #7c3aed;
+    --ac-magenta: #d946ef;
+    --ac-pink: #f472b6;
+    --ac-text: #f1f5f9;
+    --ac-muted: #94a3b8;
+    --ac-success: #10b981;
+    --ac-warn: #f59e0b;
+    --ac-danger: #ef4444;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+    background:
+        radial-gradient(circle at 12% 15%, rgba(124, 58, 237, 0.28), transparent 38%),
+        radial-gradient(circle at 85% 18%, rgba(217, 70, 239, 0.22), transparent 40%),
+        radial-gradient(circle at 70% 80%, rgba(244, 114, 182, 0.18), transparent 42%),
+        radial-gradient(circle at 20% 85%, rgba(38, 217, 208, 0.16), transparent 40%),
+        linear-gradient(160deg, #050816 0%, #0a102a 48%, #120b2e 100%);
+    background-attachment: fixed;
+    color: var(--ac-text);
+    min-height: 100vh;
+    line-height: 1.55;
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+}
+
+.ac-container {
+    width: 100%;
+    max-width: 1320px;
+    margin: 0 auto;
+    padding: 0 24px;
+}
+
+/* ── TOP ANNOUNCEMENT BAR ── */
+.ac-topbar {
+    background: linear-gradient(90deg, var(--ac-cyan), var(--ac-violet), var(--ac-magenta), var(--ac-pink));
+    color: #060919;
+    font-size: 12.5px;
+    font-weight: 700;
+    padding: 6px 0;
+}
+
+.ac-topbar-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+/* ── HEADER & NAVIGATION ── */
+.ac-header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: rgba(6, 9, 25, 0.9);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border-bottom: 1px solid var(--ac-border);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+}
+
+.ac-header-main {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 12px 0;
+    flex-wrap: wrap;
+}
+
+.ac-logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.ac-logo img {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    object-fit: cover;
+    border: 1px solid rgba(38, 217, 208, 0.45);
+}
+
+.ac-logo-text strong {
+    display: block;
+    font-size: 18px;
+    letter-spacing: 0.04em;
+    background: linear-gradient(90deg, #fff, var(--ac-cyan), var(--ac-pink));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+.ac-logo-text small {
+    display: block;
+    font-size: 11px;
+    color: var(--ac-muted);
+    letter-spacing: 0.03em;
+}
+
+.ac-nav {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+.ac-nav a {
+    padding: 7px 12px;
+    border-radius: 999px;
+    font-size: 13.5px;
+    font-weight: 500;
+    color: #cbd5e1;
+    transition: all 0.2s ease;
+}
+
+.ac-nav a:hover,
+.ac-nav a.active {
+    color: #fff;
+    background: linear-gradient(135deg, rgba(38, 217, 208, 0.2), rgba(217, 70, 239, 0.24));
+    border: 1px solid rgba(38, 217, 208, 0.35);
+}
+
+.ac-nav-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.ac-cart-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 14px;
+    border-radius: 999px;
+    background: rgba(38, 217, 208, 0.14);
+    border: 1px solid rgba(38, 217, 208, 0.4);
+    color: var(--ac-cyan);
+    font-weight: 700;
+    font-size: 13px;
+}
+
+.ac-badge {
+    background: linear-gradient(135deg, var(--ac-magenta), var(--ac-pink));
+    color: #fff;
+    font-size: 11px;
+    padding: 1px 7px;
+    border-radius: 999px;
+}
+
+/* ── CARDS, BUTTONS, FORMS ── */
+.ac-page {
+    padding: 36px 0 64px;
+}
+
+.ac-hero-banner {
+    padding: 32px;
+    border-radius: 20px;
+    background: linear-gradient(135deg, rgba(13, 20, 48, 0.92), rgba(45, 16, 72, 0.78));
+    border: 1px solid rgba(217, 70, 239, 0.28);
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+    margin-bottom: 28px;
+}
+
+.ac-hero-banner h1 {
+    font-size: clamp(1.6rem, 3vw, 2.3rem);
+    margin-bottom: 8px;
+    background: linear-gradient(90deg, #ffffff, var(--ac-cyan), var(--ac-pink));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+.ac-hero-banner p {
+    color: var(--ac-muted);
+    max-width: 700px;
+}
+
+.ac-card {
+    background: var(--ac-bg-card);
+    border: 1px solid var(--ac-border);
+    border-radius: 16px;
+    padding: 22px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.32);
+}
+
+.ac-grid-2 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 20px;
+}
+
+.ac-grid-3 {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 20px;
+}
+
+.ac-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 10px 18px;
+    border-radius: 10px;
+    border: none;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 14px;
+    transition: transform 0.15s ease, opacity 0.2s ease;
+}
+
+.ac-btn:hover {
+    transform: translateY(-1px);
+    opacity: 0.95;
+}
+
+.ac-btn-primary {
+    background: linear-gradient(135deg, var(--ac-cyan), var(--ac-violet), var(--ac-magenta));
+    color: #fff;
+}
+
+.ac-btn-outline {
+    background: transparent;
+    border: 1px solid var(--ac-border);
+    color: var(--ac-text);
+}
+
+.ac-btn-danger {
+    background: rgba(239, 68, 68, 0.18);
+    border: 1px solid rgba(239, 68, 68, 0.45);
+    color: #fca5a5;
+}
+
+.ac-form-group {
+    margin-bottom: 14px;
+}
+
+.ac-form-group label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: #cbd5e1;
+    margin-bottom: 6px;
+}
+
+.ac-input,
+.ac-select,
+.ac-textarea {
+    width: 100%;
+    padding: 10px 13px;
+    border-radius: 10px;
+    border: 1px solid rgba(148, 163, 184, 0.28);
+    background: rgba(6, 9, 25, 0.85);
+    color: var(--ac-text);
+    font-size: 14px;
+    outline: none;
+}
+
+.ac-input:focus,
+.ac-select:focus,
+.ac-textarea:focus {
+    border-color: var(--ac-cyan);
+    box-shadow: 0 0 0 3px rgba(38, 217, 208, 0.15);
+}
+
+.ac-alert {
+    padding: 12px 16px;
+    border-radius: 10px;
+    margin-bottom: 16px;
+    font-size: 14px;
+    display: none;
+}
+
+.ac-alert.show {
+    display: block;
+}
+
+.ac-alert.success {
+    background: rgba(16, 185, 129, 0.15);
+    border: 1px solid rgba(16, 185, 129, 0.45);
+    color: #6ee7b7;
+}
+
+.ac-alert.error {
+    background: rgba(239, 68, 68, 0.15);
+    border: 1px solid rgba(239, 68, 68, 0.45);
+    color: #fca5a5;
+}
+
+.ac-status-pill {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    background: rgba(38, 217, 208, 0.15);
+    color: var(--ac-cyan);
+    border: 1px solid rgba(38, 217, 208, 0.35);
+}
+
+.ac-footer {
+    border-top: 1px solid var(--ac-border);
+    padding: 28px 0;
+    text-align: center;
+    color: var(--ac-muted);
+    font-size: 13.5px;
+    background: rgba(6, 9, 25, 0.75);
+}
+
+/* ── PROGRESS TRACKER ── */
+.ac-tracker {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 10px;
+    margin: 24px 0;
+}
+
+@media (max-width: 820px) {
+    .ac-tracker {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+.ac-step {
+    padding: 14px 10px;
+    border-radius: 12px;
+    text-align: center;
+    background: rgba(6, 9, 25, 0.7);
+    border: 1px solid rgba(148, 163, 184, 0.2);
+    font-size: 12.5px;
+    color: var(--ac-muted);
+}
+
+.ac-step.done {
+    border-color: var(--ac-cyan);
+    background: rgba(38, 217, 208, 0.14);
+    color: #fff;
+}
+
+.ac-step.current {
+    border-color: var(--ac-magenta);
+    background: linear-gradient(135deg, rgba(124, 58, 237, 0.35), rgba(217, 70, 239, 0.3));
+    color: #fff;
+    box-shadow: 0 0 18px rgba(217, 70, 239, 0.35);
+}
+
+.ac-step-num {
+    display: inline-flex;
+    width: 26px;
+    height: 26px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.1);
+    font-weight: 700;
+    margin-bottom: 6px;
+}
+
+.ac-table-wrap {
+    overflow-x: auto;
+}
+
+.ac-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.5px;
+}
+
+.ac-table th,
+.ac-table td {
+    padding: 11px 12px;
+    text-align: left;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+}
+
+.ac-table th {
+    color: var(--ac-cyan);
+    font-weight: 700;
+}

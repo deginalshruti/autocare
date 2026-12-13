@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AutoCare | User Dashboard</title>
+    <link rel="icon" type="image/webp" href="logo.webp">
+    <link rel="stylesheet" href="./Login.css">
+    <script src="./script.js" defer></script>
+</head>
+
+<body>
+
+    <!-- NAVIGATION BAR -->
+    <header>
+        <nav class="navbar">
+            <a href="./index.html" class="logo">
+                <img src="logo.webp" alt="AutoCare Logo">
+                <span>AUTOCARE<span>.</span></span>
+            </a>
+
+            <button type="button" class="nav-toggle" id="nav-toggle" aria-label="Toggle navigation" aria-expanded="false">☰</button>
+
+            <div class="nav-menu" id="nav-menu">
+                <ul class="nav-links">
+                    <li><a href="./index.html">Home</a></li>
+                    <li><a href="./services.html">Services</a></li>
+                    <li><a href="./booking.html">Book Service</a></li>
+                    <li><a href="./dashboard.html" class="active">Dashboard</a></li>
+                    <li><a href="./index.html#contact">Contact</a></li>
+                </ul>
+
+                <div class="nav-buttons" id="nav-auth">
+                    <a href="./log.html" class="login-btn">Login</a>
+                    <a href="./signup.html" class="signup-btn">Sign Up</a>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main class="page-container">
+
+        <!-- DASHBOARD HEADER -->
+        <div class="dashboard-header">
+            <div>
+                <p class="section-subtitle" style="margin-bottom: 6px;">CUSTOMER GARAGE PORTAL</p>
+                <h1 id="dash-welcome">Welcome, Rider</h1>
+                <p id="dash-subtitle">Track active service requests, manage your vehicles, and schedule maintenance.</p>
+            </div>
+
+            <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+                <a href="./booking.html" class="btn-primary">+ Book New Service</a>
+                <button type="button" class="btn-outline" id="reset-demo-btn">Reset Demo Data</button>
+                <button type="button" class="logout-btn" id="dash-logout-btn" style="display: none;">Logout</button>
+            </div>
+        </div>
+
+        <!-- STATS ROW -->
+        <section class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-label">Active Bookings</div>
+                <div class="stat-value" id="stat-active">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Saved Vehicles</div>
+                <div class="stat-value" id="stat-vehicles">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Ready / Completed</div>
+                <div class="stat-value" id="stat-completed">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Estimated Spend</div>
+                <div class="stat-value" id="stat-total-spent">₹0</div>
+            </div>
+        </section>
+
+        <!-- MAIN DASHBOARD GRID -->
+        <div class="dashboard-grid">
+
+            <!-- SERVICE BOOKINGS & TRACKER -->
+            <section class="glass-panel">
+                <h2 class="panel-title">My Service Bookings &amp; Live Tracker</h2>
+                <div class="booking-list" id="dashboard-bookings"></div>
+            </section>
+
+            <!-- MY GARAGE / VEHICLES -->
+            <section class="glass-panel">
+                <h2 class="panel-title">My Garage</h2>
+                <div class="vehicle-list" id="dashboard-vehicles"></div>
+
+                <form class="inline-form" id="add-vehicle-form" novalidate>
+                    <h3 style="font-size: 16px;">Add a Vehicle</h3>
+                    <div class="field">
+                        <label for="veh-type">Type</label>
+                        <select id="veh-type">
+                            <option value="Motorcycle">Motorcycle</option>
+                            <option value="Scooter">Scooter</option>
+                            <option value="Car">Car</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label for="veh-model">Make &amp; Model</label>
+                        <input type="text" id="veh-model" placeholder="e.g. Yamaha R15 V4" required>
+                    </div>
+                    <div class="field">
+                        <label for="veh-reg">Registration Number</label>
+                        <input type="text" id="veh-reg" placeholder="e.g. MH 12 XY 7890" required>
+                    </div>
+                    <p id="veh-message" class="message"></p>
+                    <button type="submit" class="btn-primary">Add to Garage</button>
+                </form>
+            </section>
+
+        </div>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer>
+        <div class="footer-content">
+            <div class="footer-about">
+                <h2>AUTOCARE<span>.</span></h2>
+                <p>
+                    Your vehicle deserves dependable engineering care.
+                    We keep your ride smooth, safe, and road-ready every day.
+                </p>
+            </div>
+
+            <div class="footer-contact">
+                <h3>Contact Us</h3>
+                <p>Phone: +91 98765 43210</p>
+                <p>Email: support@autocare.demo</p>
+                <p>Address: 42 Workshop Avenue, Auto Hub</p>
+            </div>
+
+            <div class="footer-links">
+                <h3>Quick Links</h3>
+                <a href="./index.html">Home</a>
+                <a href="./services.html">All Services</a>
+                <a href="./booking.html">Book a Service</a>
+                <a href="./dashboard.html">User Dashboard</a>
+                <a href="./log.html">Login / Sign Up</a>
+            </div>
+        </div>
+
+        <div class="copyright">
+            <p>© 2026 AutoCare. All Rights Reserved.</p>
+        </div>
+    </footer>
+
+</body>
+
+</html>

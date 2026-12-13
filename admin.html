@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard | AutoCare</title>
+    <link rel="icon" type="image/webp" href="logo.webp">
+    <link rel="stylesheet" href="./autocare.css">
+    <script src="./autocare.js" defer></script>
+</head>
+<body>
+    <div id="ac-site-header"></div>
+
+    <main class="ac-page">
+        <div class="ac-container">
+            <section class="ac-hero-banner">
+                <h1>Admin Dashboard</h1>
+                <p>Manage customer orders, service bookings, mechanic assignments, spare-part inventory, and customer feedback.</p>
+            </section>
+
+            <div id="admin-guard" class="ac-alert error"></div>
+
+            <div id="admin-content" style="display:none;">
+                <!-- SERVICE BOOKINGS -->
+                <section class="ac-card" style="margin-bottom:24px;">
+                    <h2 style="font-size:1.2rem;margin-bottom:14px;">Service Bookings &amp; Mechanic Assignment</h2>
+                    <div class="ac-table-wrap">
+                        <table class="ac-table">
+                            <thead>
+                                <tr>
+                                    <th>Booking ID</th>
+                                    <th>Customer</th>
+                                    <th>Bike &amp; Service</th>
+                                    <th>Slot</th>
+                                    <th>Mechanic</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-bookings"></tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- CUSTOMER ORDERS -->
+                <section class="ac-card" style="margin-bottom:24px;">
+                    <h2 style="font-size:1.2rem;margin-bottom:14px;">Customer Orders</h2>
+                    <div class="ac-table-wrap">
+                        <table class="ac-table">
+                            <thead>
+                                <tr>
+                                    <th>Order ID</th>
+                                    <th>Customer</th>
+                                    <th>Items</th>
+                                    <th>Total</th>
+                                    <th>Payment</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-orders"></tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- MANAGE SPARE PARTS -->
+                <section class="ac-card" style="margin-bottom:24px;">
+                    <h2 style="font-size:1.2rem;margin-bottom:14px;">Add New Spare Part</h2>
+                    <form id="add-product-form" class="ac-grid-3">
+                        <input id="p-name" class="ac-input" placeholder="Part Name" required>
+                        <select id="p-brand" class="ac-select" required></select>
+                        <input id="p-model" class="ac-input" placeholder="Model (e.g. Classic 350)" required>
+                        <select id="p-cat" class="ac-select" required></select>
+                        <input id="p-price" type="number" class="ac-input" placeholder="Price (₹)" required>
+                        <button type="submit" class="ac-btn ac-btn-primary">Add Product</button>
+                    </form>
+                </section>
+
+                <!-- CUSTOMER FEEDBACK -->
+                <section class="ac-card">
+                    <h2 style="font-size:1.2rem;margin-bottom:14px;">Customer Feedback</h2>
+                    <div id="admin-feedback"></div>
+                </section>
+            </div>
+        </div>
+    </main>
+
+    <footer class="ac-footer">
+        <div class="ac-container">AutoCare – Automobile Management System • Your Ride, Our Care</div>
+    </footer>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", async () => {
+            AutoCare.renderHeader("admin");
+            const user = AutoCare.getUser();
+            const guard = document.getElementById("admin-guard");
+            const content = document.getElementById("admin-content");
+
+            if (!user || user.role !== "admin") {
+                guard.className = "ac-alert error show";
+                guard.innerHTML = `Admin access required. Please <a href="./log.html" style="color:#fff;text-decoration:underline;">login as admin</a> (demo: <code>admin@autocare.in</code> / <code>admin123</code>).`;
+                return;
+            }
+            content.style.display = "block";
+
+            const meta = await AutoCare.api("/api/meta");
+            const pBrand = document.getElementById("p-brand");
+            const pCat = document.getElementById("p-cat");
+            Object.keys(meta.brands).forEach(b => pBrand.innerHTML += `<option value="${b}">${b}</option>`);
+            meta.categories.forEach(c => pCat.innerHTML += `<option value="${c}">${c}</option>`);
+
+            async function loadAll() {
+                const [{ bookings }, { orders }, { feedback }] = await Promise.all([
+                    AutoCare.api("/api/bookings"),
+                    AutoCare.api("/api/orders"),
+                    AutoCare.api("/api/feedback")
+                ]);
+
+                document.getElementById("admin-bookings").innerHTML = bookings.map(b => `
+                    <tr>
+                        <td><strong>${b.id}</strong></td>
+                        <td>${b.customerName}<br><small style="color:var(--ac-muted);">${b.phone}</small></td>
+                        <td>${b.brand} ${b.model}<br><small style="color:var(--ac-cyan);">${b.serviceType}</small></td>
+                        <td>${b.date}<br><small>${b.timeSlot}</small></td>
+                        <td>
+                            <select class="ac-select" style="padding:5px 8px;" onchange="updateBooking('${b.id}', { mechanic: this.value })">
+                                <option value="Unassigned" ${b.mechanic === "Unassigned" ? "selected" : ""}>Unassigned</option>
+                                ${meta.mechanics.map(m => `<option value="${m.name}" ${b.mechanic === m.name ? "selected" : ""}>${m.name}</option>`).join("")}
+                            </select>
+                        </td>
+                        <td>
+                            <select class="ac-select" style="padding:5px 8px;" onchange="updateBooking('${b.id}', { status: this.value })">
+                                ${meta.serviceStages.map(s => `<option value="${s}" ${b.status === s ? "selected" : ""}>${s}</option>`).join("")}
+                            </select>
+                        </td>
+                    </tr>
+                `).join("");
+
+                const orderStatuses = ["Order Placed", "Packed", "Shipped", "Out for Delivery", "Delivered"];
+                document.getElementById("admin-orders").innerHTML = orders.map(o => `
+                    <tr>
+                        <td><strong>${o.id}</strong></td>
+                        <td>${o.customerName}<br><small style="color:var(--ac-muted);">${o.phone}</small></td>
+                        <td>${o.items.map(i => `${i.name} × ${i.qty}`).join("<br>")}</td>
+                        <td><strong>₹${o.total}</strong></td>
+                        <td>${o.paymentMethod}</td>
+                        <td>
+                            <select class="ac-select" style="padding:5px 8px;" onchange="updateOrder('${o.id}', this.value)">
+                                ${orderStatuses.map(s => `<option value="${s}" ${o.status === s ? "selected" : ""}>${s}</option>`).join("")}
+                            </select>
+                        </td>
+                    </tr>
+                `).join("");
+
+                document.getElementById("admin-feedback").innerHTML = feedback.map(f => `
+                    <div style="padding:10px 0;border-bottom:1px solid rgba(148,163,184,0.15);">
+                        <strong>${f.customerName}</strong> (${f.bookingId}) — <span style="color:#fbbf24;">${"★".repeat(f.rating)}</span>
+                        <p style="font-size:13.5px;color:#cbd5e1;">${f.comment}</p>
+                    </div>
+                `).join("");
+            }
+
+            window.updateBooking = async (id, payload) => {
+                await AutoCare.api(`/api/bookings/${id}`, { method: "PATCH", body: JSON.stringify(payload) });
+                await loadAll();
+            };
+
+            window.updateOrder = async (id, status) => {
+                await AutoCare.api(`/api/orders/${id}`, { method: "PATCH", body: JSON.stringify({ status }) });
+                await loadAll();
+            };
+
+            document.getElementById("add-product-form").addEventListener("submit", async (e) => {
+                e.preventDefault();
+                await AutoCare.api("/api/products", {
+                    method: "POST",
+                    body: JSON.stringify({
+                        name: document.getElementById("p-name").value,
+                        brand: pBrand.value,
+                        model: document.getElementById("p-model").value,
+                        category: pCat.value,
+                        price: Number(document.getElementById("p-price").value)
+                    })
+                });
+                e.target.reset();
+                alert("Spare part added to catalog!");
+            });
+
+            await loadAll();
+        });
+    </script>
+</body>
+</html>

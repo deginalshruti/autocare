@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Track Service | AutoCare</title>
+    <link rel="icon" type="image/webp" href="logo.webp">
+    <link rel="stylesheet" href="./autocare.css">
+    <script src="./autocare.js" defer></script>
+</head>
+<body>
+    <div id="ac-site-header"></div>
+
+    <main class="ac-page">
+        <div class="ac-container" style="max-width:960px;">
+            <section class="ac-hero-banner">
+                <h1>Track Your Motorcycle Service</h1>
+                <p>Enter your Booking ID (e.g., <code>BK-2026-1001</code>) to check live service progress and assigned mechanic.</p>
+            </section>
+
+            <section class="ac-card" style="margin-bottom:24px;">
+                <form id="track-form" style="display:flex;gap:12px;flex-wrap:wrap;">
+                    <input id="track-id" class="ac-input" style="flex:1;min-width:220px;" placeholder="Enter Booking ID (e.g. BK-2026-1001)" required>
+                    <button type="submit" class="ac-btn ac-btn-primary">Track Service</button>
+                </form>
+                <div id="track-alert" class="ac-alert" style="margin-top:14px;margin-bottom:0;"></div>
+            </section>
+
+            <section id="track-result" class="ac-card" style="display:none;">
+                <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+                    <div>
+                        <h2 id="res-id" style="color:var(--ac-cyan);"></h2>
+                        <p id="res-bike" style="color:var(--ac-muted);font-size:14px;"></p>
+                    </div>
+                    <span id="res-status" class="ac-status-pill"></span>
+                </div>
+
+                <div class="ac-grid-3" style="margin-bottom:16px;">
+                    <div><small style="color:var(--ac-muted);">Customer</small><div id="res-customer" style="font-weight:600;"></div></div>
+                    <div><small style="color:var(--ac-muted);">Assigned Mechanic</small><div id="res-mechanic" style="font-weight:600;color:var(--ac-pink);"></div></div>
+                    <div><small style="color:var(--ac-muted);">Scheduled Slot</small><div id="res-slot" style="font-weight:600;"></div></div>
+                </div>
+
+                <h3 style="font-size:1rem;margin-top:18px;">Service Progress</h3>
+                <div id="res-tracker" class="ac-tracker"></div>
+            </section>
+        </div>
+    </main>
+
+    <footer class="ac-footer">
+        <div class="ac-container">AutoCare – Automobile Management System • Your Ride, Our Care</div>
+    </footer>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            AutoCare.renderHeader("track");
+            const input = document.getElementById("track-id");
+            const alertEl = document.getElementById("track-alert");
+            const resultEl = document.getElementById("track-result");
+
+            async function lookup(id) {
+                alertEl.className = "ac-alert";
+                try {
+                    const { booking, stages } = await AutoCare.api(`/api/bookings/${encodeURIComponent(id.trim())}`);
+                    resultEl.style.display = "block";
+                    document.getElementById("res-id").textContent = booking.id;
+                    document.getElementById("res-bike").textContent = `${booking.brand} ${booking.model} • ${booking.serviceType}`;
+                    document.getElementById("res-status").textContent = booking.status;
+                    document.getElementById("res-customer").textContent = `${booking.customerName} (${booking.phone})`;
+                    document.getElementById("res-mechanic").textContent = booking.mechanic || "Unassigned";
+                    document.getElementById("res-slot").textContent = `${booking.date} • ${booking.timeSlot}`;
+
+                    const currentIdx = stages.indexOf(booking.status);
+                    document.getElementById("res-tracker").innerHTML = stages.map((st, idx) => {
+                        const cls = idx < currentIdx ? "done" : idx === currentIdx ? "current" : "";
+                        return `
+                            <div class="ac-step ${cls}">
+                                <div class="ac-step-num">${idx + 1}</div>
+                                <div>${st}</div>
+                            </div>
+                        `;
+                    }).join("");
+                } catch (err) {
+                    resultEl.style.display = "none";
+                    alertEl.className = "ac-alert error show";
+                    alertEl.textContent = err.message;
+                }
+            }
+
+            document.getElementById("track-form").addEventListener("submit", (e) => {
+                e.preventDefault();
+                lookup(input.value);
+            });
+
+            const params = new URLSearchParams(window.location.search);
+            if (params.get("id")) {
+                input.value = params.get("id");
+                lookup(params.get("id"));
+            }
+        });
+    </script>
+</body>
+</html>

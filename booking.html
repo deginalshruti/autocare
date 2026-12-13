@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Book a Service | AutoCare</title>
+    <link rel="icon" type="image/webp" href="logo.webp">
+    <link rel="stylesheet" href="./autocare.css">
+    <script src="./autocare.js" defer></script>
+</head>
+<body>
+    <div id="ac-site-header"></div>
+
+    <main class="ac-page">
+        <div class="ac-container" style="max-width:780px;">
+            <section class="ac-hero-banner">
+                <h1>Book a Motorcycle Service</h1>
+                <p>Select your motorcycle brand and model, choose your service type, pick a date &amp; time slot, and confirm your booking.</p>
+            </section>
+
+            <section class="ac-card">
+                <div id="booking-alert" class="ac-alert"></div>
+                <form id="booking-form">
+                    <div class="ac-grid-2" style="gap:14px;">
+                        <div class="ac-form-group">
+                            <label for="bk-brand">1. Motorcycle Brand *</label>
+                            <select id="bk-brand" class="ac-select" required>
+                                <option value="">Select Brand</option>
+                            </select>
+                        </div>
+                        <div class="ac-form-group">
+                            <label for="bk-model">2. Motorcycle Model *</label>
+                            <select id="bk-model" class="ac-select" required>
+                                <option value="">Select Model</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="ac-form-group">
+                        <label for="bk-service">3. Service Type *</label>
+                        <select id="bk-service" class="ac-select" required>
+                            <option value="">Choose Service Type</option>
+                            <option value="General servicing">General servicing</option>
+                            <option value="Oil change">Oil change</option>
+                            <option value="Brake repair">Brake repair</option>
+                            <option value="Engine repair">Engine repair</option>
+                            <option value="Battery replacement">Battery replacement</option>
+                            <option value="Tyre replacement">Tyre replacement</option>
+                            <option value="Other repairs">Other repairs</option>
+                        </select>
+                    </div>
+
+                    <div class="ac-grid-2" style="gap:14px;">
+                        <div class="ac-form-group">
+                            <label for="bk-date">4. Preferred Date *</label>
+                            <input id="bk-date" type="date" class="ac-input" required>
+                        </div>
+                        <div class="ac-form-group">
+                            <label for="bk-slot">5. Available Time Slot *</label>
+                            <select id="bk-slot" class="ac-select" required>
+                                <option value="">Select Time Slot</option>
+                                <option value="09:00 AM - 11:00 AM">09:00 AM - 11:00 AM</option>
+                                <option value="10:00 AM - 12:00 PM">10:00 AM - 12:00 PM</option>
+                                <option value="12:00 PM - 02:00 PM">12:00 PM - 02:00 PM</option>
+                                <option value="02:00 PM - 04:00 PM">02:00 PM - 04:00 PM</option>
+                                <option value="04:00 PM - 06:00 PM">04:00 PM - 06:00 PM</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="ac-grid-2" style="gap:14px;">
+                        <div class="ac-form-group">
+                            <label for="bk-name">6. Full Name *</label>
+                            <input id="bk-name" class="ac-input" required placeholder="Your full name">
+                        </div>
+                        <div class="ac-form-group">
+                            <label for="bk-phone">Phone Number *</label>
+                            <input id="bk-phone" class="ac-input" required placeholder="10-digit mobile number">
+                        </div>
+                    </div>
+
+                    <div class="ac-form-group">
+                        <label for="bk-email">Email</label>
+                        <input id="bk-email" type="email" class="ac-input" placeholder="you@example.com">
+                    </div>
+
+                    <div class="ac-form-group">
+                        <label for="bk-notes">Issue / Service Notes (Optional)</label>
+                        <textarea id="bk-notes" class="ac-textarea" rows="2" placeholder="Describe any specific noise, vibration, or request"></textarea>
+                    </div>
+
+                    <button type="submit" class="ac-btn ac-btn-primary" style="width:100%;">Confirm Service Booking</button>
+                </form>
+            </section>
+        </div>
+    </main>
+
+    <footer class="ac-footer">
+        <div class="ac-container">AutoCare – Automobile Management System • Your Ride, Our Care</div>
+    </footer>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", async () => {
+            AutoCare.renderHeader("booking");
+            const brandSel = document.getElementById("bk-brand");
+            const modelSel = document.getElementById("bk-model");
+            const alertEl = document.getElementById("booking-alert");
+            const dateInput = document.getElementById("bk-date");
+            dateInput.min = new Date().toISOString().split("T")[0];
+
+            const user = AutoCare.getUser();
+            if (user) {
+                document.getElementById("bk-name").value = user.name || "";
+                document.getElementById("bk-email").value = user.email || "";
+                document.getElementById("bk-phone").value = user.phone || "";
+            }
+
+            let meta = { brands: {} };
+            try {
+                meta = await AutoCare.api("/api/meta");
+                Object.keys(meta.brands).forEach(b => {
+                    brandSel.innerHTML += `<option value="${b}">${b}</option>`;
+                });
+            } catch (err) {
+                alertEl.className = "ac-alert error show";
+                alertEl.textContent = "Could not load bike brands: " + err.message;
+            }
+
+            brandSel.addEventListener("change", () => {
+                const b = brandSel.value;
+                modelSel.innerHTML = `<option value="">Select Model</option>`;
+                if (b && meta.brands[b]) {
+                    meta.brands[b].forEach(m => {
+                        modelSel.innerHTML += `<option value="${m}">${m}</option>`;
+                    });
+                }
+            });
+
+            document.getElementById("booking-form").addEventListener("submit", async (e) => {
+                e.preventDefault();
+                try {
+                    const res = await AutoCare.api("/api/bookings", {
+                        method: "POST",
+                        body: JSON.stringify({
+                            userId: user ? user.id : null,
+                            brand: brandSel.value,
+                            model: modelSel.value,
+                            serviceType: document.getElementById("bk-service").value,
+                            date: dateInput.value,
+                            timeSlot: document.getElementById("bk-slot").value,
+                            customerName: document.getElementById("bk-name").value,
+                            phone: document.getElementById("bk-phone").value,
+                            email: document.getElementById("bk-email").value,
+                            notes: document.getElementById("bk-notes").value
+                        })
+                    });
+                    e.target.reset();
+                    alertEl.className = "ac-alert success show";
+                    alertEl.innerHTML = `Booking Confirmed! Your Booking ID is <strong>${res.booking.id}</strong>. <a href="./track.html?id=${res.booking.id}" style="color:#fff;text-decoration:underline;">Track Service Progress →</a>`;
+                } catch (err) {
+                    alertEl.className = "ac-alert error show";
+                    alertEl.textContent = err.message;
+                }
+            });
+        });
+    </script>
+</body>
+</html>

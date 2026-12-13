@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register | AutoCare</title>
+    <link rel="icon" type="image/webp" href="logo.webp">
+    <link rel="stylesheet" href="./autocare.css">
+    <script src="./autocare.js" defer></script>
+</head>
+<body>
+    <div id="ac-site-header"></div>
+
+    <main class="ac-page">
+        <div class="ac-container" style="max-width:460px;">
+            <section class="ac-card">
+                <h1 style="font-size:1.5rem;margin-bottom:6px;">Create AutoCare Account</h1>
+                <p style="color:var(--ac-muted);font-size:13.5px;margin-bottom:18px;">Register to order genuine spare parts and book doorstep bike servicing.</p>
+                <div id="signup-alert" class="ac-alert"></div>
+                <form id="signup-form" novalidate>
+                    <div class="ac-form-group">
+                        <label for="su-name">Full Name *</label>
+                        <input id="su-name" class="ac-input" required placeholder="Your full name">
+                        <small id="err-name" style="color:#fca5a5;font-size:12px;display:none;"></small>
+                    </div>
+                    <div class="ac-form-group">
+                        <label for="su-email">Email *</label>
+                        <input id="su-email" type="email" class="ac-input" required placeholder="you@example.com">
+                        <small id="err-email" style="color:#fca5a5;font-size:12px;display:none;"></small>
+                    </div>
+                    <div class="ac-form-group">
+                        <label for="su-phone">Phone Number (10 digits) *</label>
+                        <input id="su-phone" class="ac-input" required inputmode="numeric" maxlength="10" placeholder="9876543210">
+                        <small id="err-phone" style="color:#fca5a5;font-size:12px;display:none;"></small>
+                    </div>
+                    <div class="ac-form-group">
+                        <label for="su-password">Password (min 6 chars) *</label>
+                        <input id="su-password" type="password" class="ac-input" required minlength="6" placeholder="Minimum 6 characters">
+                        <small id="err-password" style="color:#fca5a5;font-size:12px;display:none;"></small>
+                    </div>
+                    <div class="ac-form-group">
+                        <label for="su-confirm">Confirm Password *</label>
+                        <input id="su-confirm" type="password" class="ac-input" required minlength="6" placeholder="Re-enter password">
+                        <small id="err-confirm" style="color:#fca5a5;font-size:12px;display:none;"></small>
+                    </div>
+                    <button type="submit" class="ac-btn ac-btn-primary" style="width:100%;">Register</button>
+                </form>
+
+                <form id="verify-form" style="display:none;margin-top:16px;">
+                    <div class="ac-form-group">
+                        <label for="ver-otp">Enter Email Verification OTP *</label>
+                        <input id="ver-otp" class="ac-input" required maxlength="6" placeholder="6-digit OTP">
+                    </div>
+                    <button type="submit" class="ac-btn ac-btn-primary" style="width:100%;">Verify Email</button>
+                </form>
+
+                <p style="margin-top:14px;font-size:13px;color:var(--ac-muted);text-align:center;">
+                    Already have an account? <a href="./log.html" style="color:var(--ac-cyan);text-decoration:underline;">Login here</a>
+                </p>
+            </section>
+        </div>
+    </main>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", async () => {
+            AutoCare.renderHeader("");
+            const existingUser = await AutoCare.syncSession();
+            if (existingUser) {
+                window.location.href = "./index.html";
+                return;
+            }
+            const alertEl = document.getElementById("signup-alert");
+            let registeredEmail = "";
+
+            function setFieldError(id, msg) {
+                const el = document.getElementById(id);
+                if (!el) return;
+                el.textContent = msg || "";
+                el.style.display = msg ? "block" : "none";
+            }
+
+            document.getElementById("signup-form").addEventListener("submit", async (e) => {
+                e.preventDefault();
+                alertEl.className = "ac-alert";
+                ["err-name", "err-email", "err-phone", "err-password", "err-confirm"].forEach(id => setFieldError(id, ""));
+
+                const fullName = document.getElementById("su-name").value.trim();
+                const email = document.getElementById("su-email").value.trim();
+                const phone = document.getElementById("su-phone").value.trim();
+                const password = document.getElementById("su-password").value;
+                const confirmPassword = document.getElementById("su-confirm").value;
+
+                let hasError = false;
+                if (fullName.length < 2) { setFieldError("err-name", "Please enter your full name."); hasError = true; }
+                if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { setFieldError("err-email", "Please enter a valid email address."); hasError = true; }
+                if (!/^\d{10}$/.test(phone)) { setFieldError("err-phone", "Phone number must be exactly 10 numeric digits."); hasError = true; }
+                if (password.length < 6) { setFieldError("err-password", "Password must be at least 6 characters."); hasError = true; }
+                if (password !== confirmPassword) { setFieldError("err-confirm", "Passwords do not match."); hasError = true; }
+                if (hasError) return;
+
+                try {
+                    const res = await AutoCare.api("/api/auth/register", {
+                        method: "POST",
+                        body: JSON.stringify({ fullName, email, phone, password, confirmPassword })
+                    });
+                    registeredEmail = email;
+                    document.getElementById("signup-form").style.display = "none";
+                    document.getElementById("verify-form").style.display = "block";
+                    alertEl.className = "ac-alert success show";
+                    alertEl.textContent = res.message || "Registration successful! Enter the verification OTP sent to your email.";
+                } catch (err) {
+                    alertEl.className = "ac-alert error show";
+                    alertEl.textContent = err.message;
+                }
+            });
+
+            document.getElementById("verify-form").addEventListener("submit", async (e) => {
+                e.preventDefault();
+                alertEl.className = "ac-alert";
+                try {
+                    const { token, user, message } = await AutoCare.api("/api/auth/verify-email", {
+                        method: "POST",
+                        body: JSON.stringify({
+                            email: registeredEmail,
+                            otp: document.getElementById("ver-otp").value.trim()
+                        })
+                    });
+                    AutoCare.setSession(token, user);
+                    alertEl.className = "ac-alert success show";
+                    alertEl.textContent = message || "Email verified! Redirecting...";
+                    setTimeout(() => { window.location.href = "./dashboard.html"; }, 800);
+                } catch (err) {
+                    alertEl.className = "ac-alert error show";
+                    alertEl.textContent = err.message;
+                }
+            });
+        });
+    </script>
+</body>
+</html>
