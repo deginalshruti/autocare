@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # AutoCare – Your Ride, Our Care
 
 A full-stack motorcycle e-commerce and service booking platform built with Node.js, Express, JWT authentication, bcryptjs, and a normalized MySQL schema.
@@ -33,3 +34,7 @@ A full-stack motorcycle e-commerce and service booking platform built with Node.
 - **MySQL Server** (e.g., AWS RDS, Railway MySQL, or PlanetScale)
 - **Razorpay API Keys** (`RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`) for live online payments
 - **JWT_SECRET** (strong random string in `.env`)
+=======
+# autocare
+Full-stack automobile and motorcycle spare-parts e-commerce and servicing web application featuring product catalogs, service booking, order tracking, and user notifications.
+>>>>>>> b7b35fc01b3dac19267af0c7e47b577a93ffb297
