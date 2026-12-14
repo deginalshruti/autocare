@@ -21,7 +21,6 @@
             name: "Alex Rider",
             email: "demo@autocare.com",
             phone: "9876543210",
-            password: "Demo@1234",
             vehicleModel: "Royal Enfield Bullet 350",
             role: "customer"
         },
@@ -29,7 +28,6 @@
             name: "AutoCare Admin",
             email: "admin@autocare.com",
             phone: "9876543210",
-            password: "admin123",
             vehicleModel: "",
             role: "admin"
         }
@@ -302,7 +300,6 @@
                 const emailInput = document.getElementById("login-email");
                 const passwordInput = document.getElementById("login-password");
                 if (emailInput) emailInput.value = "demo@autocare.com";
-                if (passwordInput) passwordInput.value = "Demo@1234";
                 clearMessage(document.getElementById("login-message"));
             });
         }
@@ -313,7 +310,6 @@
                 const emailInput = document.getElementById("login-email");
                 const passwordInput = document.getElementById("login-password");
                 if (emailInput) emailInput.value = "admin@autocare.com";
-                if (passwordInput) passwordInput.value = "admin123";
                 clearMessage(document.getElementById("login-message"));
             });
         }

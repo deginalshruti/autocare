@@ -12,7 +12,7 @@ const notification = require("./services/notifications");
 
 const app = express();
 const PORT = Number(process.env.PORT || 3000);
-const JWT_SECRET = process.env.JWT_SECRET || "autocare_dev_secret_change_in_prod";
+const JWT_SECRET = process.env.JWT_SECRET;
 const motorcycleImageAssets = new Map([
     ["bajaj|dominar 400", "bajaj-dominar-400.jpg"],
     ["bajaj|pulsar ns200", "bajaj-pulsar-ns200.jpg"],
@@ -157,11 +157,16 @@ function publicUser(user) {
     return {id:user.id,fullName:user.fullName||user.full_name,email:user.email,phone:user.phone,role:user.role,emailVerified:Boolean(user.emailVerified),createdAt:user.createdAt||user.created_at};
 }
 
-function validateProductionConfig() {
-    if(process.env.NODE_ENV==="production"&&(!process.env.JWT_SECRET||process.env.JWT_SECRET.length<32||process.env.JWT_SECRET==="autocare_dev_secret_change_in_prod"||process.env.JWT_SECRET.startsWith("change_this"))) {
+function validateJwtSecret() {
+    if (!JWT_SECRET) {
+        throw new Error("JWT_SECRET is required. Set it in the environment or local .env file.");
+    }
+    if (process.env.NODE_ENV === "production" && JWT_SECRET.length < 32) {
         throw new Error("Production requires a unique JWT_SECRET of at least 32 characters.");
     }
 }
+
+validateJwtSecret();
 
 function isStrongPassword(password) {
     return typeof password==="string"&&password.length>=8&&/[A-Z]/.test(password)&&/[a-z]/.test(password)&&/\d/.test(password)&&/[^A-Za-z0-9]/.test(password);
@@ -465,7 +470,6 @@ app.use((err,req,res,next)=>{
 });
 
 async function start() {
-    validateProductionConfig();
     await initDatabase();
     notification.startEmailWorker();
     app.listen(PORT,()=>console.log(`AutoCare server running at http://localhost:${PORT}`));
