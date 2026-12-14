@@ -15,6 +15,10 @@ A full-stack motorcycle e-commerce and service booking platform built with Node.
    ```
 4. Open `http://localhost:3000` in your browser.
 
+## Vercel Deployment
+
+`server.js` exports the Express app as the Vercel request handler. Its HTTP listener starts only for local `npm start`; the root HTML, CSS, JavaScript, and image assets are served by Express. Set the production environment variables listed below in the Vercel project settings.
+
 ## MySQL Database Setup (Production)
 
 1. Run the normalized schema in `db/schema.sql`:

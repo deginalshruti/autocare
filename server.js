@@ -107,6 +107,7 @@ app.use((req,res,next)=>{
     }
     next();
 });
+app.get("/favicon.ico",(req,res)=>res.sendFile(path.join(__dirname,"logo.webp")));
 app.use(express.static(path.join(__dirname)));
 
 function asyncRoute(fn) { return (req,res,next) => Promise.resolve(fn(req,res,next)).catch(next); }
@@ -472,4 +473,4 @@ async function start() {
 
 if(require.main===module)start().catch(err=>{console.error("Failed to start AutoCare:",err.message);process.exit(1);});
 
-module.exports={app,start};
+module.exports=app;
