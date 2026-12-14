@@ -2,19 +2,20 @@ require("dotenv").config();
 const fs = require("fs");
 const path = require("path");
 const mysql = require("mysql2/promise");
+const { getDatabaseConfig } = require("./pool");
 
 async function initDatabase() {
+    const { host, port, user, password, database: dbName } = getDatabaseConfig();
     const connection = await mysql.createConnection({
-        host: process.env.DB_HOST || "localhost",
-        port: Number(process.env.DB_PORT || 3306),
-        user: process.env.DB_USER || "root",
-        password: process.env.DB_PASSWORD || "",
+        host,
+        port,
+        user,
+        password,
         allowPublicKeyRetrieval: true,
         multipleStatements: true
     });
 
     try {
-        const dbName = process.env.DB_NAME || "autocare_db";
         await connection.query(`CREATE DATABASE IF NOT EXISTS \`${dbName}\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci`);
         await connection.query(`USE \`${dbName}\``);
 

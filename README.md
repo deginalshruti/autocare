@@ -17,7 +17,7 @@ A full-stack motorcycle e-commerce and service booking platform built with Node.
 
 ## Vercel Deployment
 
-`server.js` exports the Express app as the Vercel request handler. Its HTTP listener starts only for local `npm start`; the root HTML, CSS, JavaScript, and image assets are served by Express. Set the production environment variables listed below in the Vercel project settings.
+`server.js` exports the Express app as the Vercel request handler. Run `npm run build` to stage the existing root-level HTML, CSS, JavaScript, and image assets into Vercel's `public/` directory; Vercel serves those files from its CDN. The listener and email worker start only for local `npm start`. Configure the production environment variables listed below in Vercel project settings, including the hosted MySQL connection, a unique `JWT_SECRET` of at least 32 characters, and `APP_BASE_URL`.
 
 ## MySQL Database Setup (Production)
 

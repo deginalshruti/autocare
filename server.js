@@ -86,9 +86,20 @@ function productImageAsset(product) {
     return "motorcycle-parts-assortment.jpg";
 }
 
+const allowedOrigins = new Set([
+    "http://localhost:3000",
+    "http://127.0.0.1:3000",
+    "http://localhost:5500",
+    "http://127.0.0.1:5500"
+]);
+for (const deploymentHost of [process.env.VERCEL_URL, process.env.VERCEL_PROJECT_PRODUCTION_URL]) {
+    if (deploymentHost) allowedOrigins.add(`https://${deploymentHost.replace(/^https?:\/\//, "")}`);
+}
+if (process.env.APP_BASE_URL) allowedOrigins.add(new URL(process.env.APP_BASE_URL).origin);
+
 app.use(cors({
     origin: (origin, cb) => {
-        if (!origin || ["http://localhost:3000","http://127.0.0.1:3000","http://localhost:5500","http://127.0.0.1:5500"].includes(origin)) return cb(null, true);
+        if (!origin || allowedOrigins.has(origin)) return cb(null, true);
         cb(new Error("CORS origin not allowed"));
     },
     credentials:true,

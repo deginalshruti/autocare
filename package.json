@@ -4,6 +4,7 @@
   "description": "AutoCare – Your Ride, Our Care | Motorcycle E-Commerce & Service Booking Platform",
   "main": "server.js",
   "scripts": {
+    "build": "node scripts/build-public.js",
     "start": "node server.js",
     "db:migrate": "node db/migrate.js",
     "db:seed": "node db/seed.js",
