@@ -7,7 +7,7 @@
     <title>AutoCare | User Dashboard</title>
     <link rel="icon" type="image/webp" href="logo.webp">
     <link rel="stylesheet" href="./Login.css">
-    <script src="./script.js" defer></script>
+    <script src="./autocare.js" defer></script>
 </head>
 
 <body>
@@ -51,7 +51,6 @@
 
             <div style="display: flex; flex-wrap: wrap; gap: 10px;">
                 <a href="./booking.html" class="btn-primary">+ Book New Service</a>
-                <button type="button" class="btn-outline" id="reset-demo-btn">Reset Demo Data</button>
                 <button type="button" class="logout-btn" id="dash-logout-btn" style="display: none;">Logout</button>
             </div>
         </div>
@@ -149,6 +148,81 @@
             <p>© 2026 AutoCare. All Rights Reserved.</p>
         </div>
     </footer>
+    <script>
+        document.addEventListener("DOMContentLoaded", async () => {
+            if (!window.AutoCare) return;
+            try {
+                const user = await AutoCare.syncSession();
+                if (!user) {
+                    window.location.href = "./log.html?redirect=dashboard.html";
+                    return;
+                }
+                const [{ bookings }, { vehicles }] = await Promise.all([
+                    AutoCare.api("/api/bookings"),
+                    AutoCare.api("/api/vehicles")
+                ]);
+                const completedStatuses = ["Service Completed","Ready for Delivery/Collection","Delivered"];
+                const active = bookings.filter(b => b.status !== "Cancelled" && !completedStatuses.includes(b.status)).length;
+                const completed = bookings.filter(b => completedStatuses.includes(b.status)).length;
+                document.getElementById("stat-active").textContent = active;
+                document.getElementById("stat-vehicles").textContent = vehicles.length;
+                document.getElementById("stat-completed").textContent = completed;
+                document.getElementById("dash-welcome").textContent = `Welcome, ${user.fullName || "Rider"}`;
+
+                document.getElementById("dashboard-bookings").innerHTML = bookings.length
+                    ? bookings.map(b => `
+                        <article class="booking-item">
+                            <div class="booking-top"><span class="booking-id">${AutoCare.escapeHTML(b.id)}</span><span class="status-badge status-booked">${AutoCare.escapeHTML(b.status)}</span></div>
+                            <h3 style="font-size:18px;margin-bottom:8px;">${AutoCare.escapeHTML(b.serviceType)}</h3>
+                            <div class="booking-meta"><strong>Vehicle:</strong> ${AutoCare.escapeHTML(`${b.brand} ${b.model}`)} (${AutoCare.escapeHTML(b.registrationNumber)})<br><strong>Schedule:</strong> ${AutoCare.escapeHTML(b.preferredDate)} · ${AutoCare.escapeHTML(b.timeSlot)}<br><strong>Mechanic:</strong> ${AutoCare.escapeHTML(b.mechanicName||"Unassigned")}</div>
+                            <a class="btn-sm" href="./track.html?id=${encodeURIComponent(b.id)}">Track service</a>
+                        </article>`).join("")
+                    : '<div class="empty-state">No service bookings yet. <a href="./booking.html" style="color:var(--cyan);font-weight:700;">Book your first service →</a></div>';
+
+                document.getElementById("dashboard-vehicles").innerHTML = vehicles.length
+                    ? vehicles.map(v => `
+                        <div class="vehicle-item">
+                            <div><h4>${AutoCare.escapeHTML(v.model)}</h4><p>${AutoCare.escapeHTML(v.type)} · ${AutoCare.escapeHTML(v.registrationNumber)}</p></div>
+                            <button type="button" class="btn-sm danger" data-remove-vehicle="${AutoCare.escapeHTML(v.id)}">Remove</button>
+                        </div>`).join("")
+                    : '<div class="empty-state">No vehicles saved yet. Add one below.</div>';
+
+                document.getElementById("dashboard-vehicles").addEventListener("click", async event => {
+                    const button = event.target.closest("[data-remove-vehicle]");
+                    if (!button) return;
+                    await removeVehicle(button.dataset.removeVehicle);
+                });
+
+                document.getElementById("add-vehicle-form").addEventListener("submit", async (event) => {
+                    event.preventDefault();
+                    const type = document.getElementById("veh-type").value;
+                    const model = document.getElementById("veh-model").value.trim();
+                    const registrationNumber = document.getElementById("veh-reg").value.trim().toUpperCase();
+                    if (!model || !registrationNumber) return;
+                    const message = document.getElementById("veh-message");
+                    try {
+                        await AutoCare.api("/api/vehicles",{method:"POST",body:JSON.stringify({type,model,registrationNumber})});
+                        window.location.reload();
+                    } catch (err) {
+                        message.textContent = err.message;
+                        message.className = "message error";
+                    }
+                });
+            } catch (err) {
+                document.getElementById("dashboard-bookings").textContent = err.message;
+            }
+        });
+
+        async function removeVehicle(id) {
+            try {
+                await AutoCare.api(`/api/vehicles/${encodeURIComponent(id)}`,{method:"DELETE"});
+                window.location.reload();
+            } catch (err) {
+                document.getElementById("veh-message").textContent = err.message;
+                document.getElementById("veh-message").className = "message error";
+            }
+        }
+    </script>
 
 </body>
 

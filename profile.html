@@ -15,7 +15,7 @@
         <div class="ac-container" style="max-width:920px;">
             <section class="ac-hero-banner">
                 <h1>My Profile &amp; Account Settings</h1>
-                <p>Manage your verified contact details, registered motorcycles, and account security.</p>
+                <p>Manage your account details, registered motorcycles, and account security.</p>
             </section>
 
             <div id="prof-alert" class="ac-alert"></div>
@@ -49,8 +49,9 @@
                             <input id="cp-current" type="password" class="ac-input" required>
                         </div>
                         <div class="ac-form-group">
-                            <label for="cp-new">New Password (min 6 chars)</label>
-                            <input id="cp-new" type="password" class="ac-input" required minlength="6">
+                            <label for="cp-new">New Password (8+ characters)</label>
+                            <input id="cp-new" type="password" class="ac-input" required minlength="8" autocomplete="new-password">
+                            <small style="color:var(--ac-muted);">Include uppercase, lowercase, a number, and a symbol.</small>
                         </div>
                         <button type="submit" class="ac-btn ac-btn-outline">Update Password</button>
                     </form>
@@ -65,18 +66,19 @@
             const alertEl = document.getElementById("prof-alert");
             try {
                 const { user } = await AutoCare.api("/api/auth/me");
+                const escapeHTML = AutoCare.escapeHTML.bind(AutoCare);
                 document.getElementById("prof-info").innerHTML = `
-                    <div><strong>Full Name:</strong> ${user.fullName}</div>
-                    <div><strong>Email:</strong> ${user.email} <span class="ac-status-pill" style="margin-left:6px;">${user.emailVerified ? "Verified" : "Unverified"}</span></div>
-                    <div><strong>Mobile Number:</strong> ${user.phone} <span class="ac-status-pill" style="margin-left:6px;">Verified</span></div>
-                    <div><strong>Member Since:</strong> ${new Date(user.createdAt).toLocaleDateString()}</div>
+                    <div><strong>Full Name:</strong> ${escapeHTML(user.fullName)}</div>
+                    <div><strong>Email:</strong> ${escapeHTML(user.email)} <span class="ac-status-pill" style="margin-left:6px;">${user.emailVerified ? "Verified" : "Unverified"}</span></div>
+                    <div><strong>Mobile Number:</strong> ${escapeHTML(user.phone)}</div>
+                    <div><strong>Member Since:</strong> ${escapeHTML(new Date(user.createdAt).toLocaleDateString())}</div>
                 `;
                 document.getElementById("ep-name").value = user.fullName;
                 document.getElementById("ep-phone").value = user.phone;
 
                 const bikesEl = document.getElementById("prof-bikes");
                 bikesEl.innerHTML = (user.motorcycles && user.motorcycles.length)
-                    ? user.motorcycles.map(b => `<li>${b}</li>`).join("")
+                    ? user.motorcycles.map(b => `<li>${escapeHTML(b)}</li>`).join("")
                     : `<li style="color:var(--ac-muted);">No motorcycles registered yet.</li>`;
             } catch {
                 window.location.href = `./log.html?redirect=${encodeURIComponent("./profile.html")}`;

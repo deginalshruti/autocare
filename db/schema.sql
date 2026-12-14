@@ -12,7 +12,10 @@ CREATE TABLE IF NOT EXISTS users (
     password_hash VARCHAR(255) NOT NULL,
     role ENUM('customer', 'admin') DEFAULT 'customer',
     reset_token VARCHAR(128) NULL,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    reset_token_expires_at DATETIME NULL,
+    email_verified BOOLEAN NOT NULL DEFAULT FALSE,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 );
 
 CREATE TABLE IF NOT EXISTS admin_users (
@@ -53,6 +56,9 @@ CREATE TABLE IF NOT EXISTS products (
     description TEXT,
     specifications JSON NULL,
     image_url VARCHAR(500) NOT NULL,
+    mrp DECIMAL(10, 2) NULL,
+    is_combo BOOLEAN NOT NULL DEFAULT FALSE,
+    year_range VARCHAR(20) NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (brand_id) REFERENCES brands(id),
     FOREIGN KEY (category_id) REFERENCES categories(id)
@@ -156,7 +162,7 @@ CREATE TABLE IF NOT EXISTS service_bookings (
     mechanic_id VARCHAR(32) NULL,
     mechanic_name VARCHAR(120) DEFAULT 'Unassigned',
     estimated_completion DATE NULL,
-    status VARCHAR(40) DEFAULT 'Booking Confirmed',
+    status VARCHAR(40) DEFAULT 'Booking Received',
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     UNIQUE KEY uq_date_slot (preferred_date, time_slot),
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL,

@@ -1,0 +1,129 @@
+Motorcycle image attributions
+=============================
+
+Images are unmodified Wikimedia Commons thumbnails stored locally for reliable
+loading. Each source page contains the original license and reuse terms.
+
+File: bajaj-dominar-400.jpg
+Title: Dominar 400.jpg
+Author: Ganesh Mohan T
+License: CC BY-SA 4.0
+Source: https://commons.wikimedia.org/wiki/File:Dominar_400.jpg
+
+File: bajaj-pulsar-ns200.jpg
+Title: Bajaj Pulsar 200 NS.jpg
+Author: 25 Cents FC
+License: CC BY-SA 3.0
+Source: https://commons.wikimedia.org/wiki/File:Bajaj_Pulsar_200_NS.jpg
+
+File: hero-splendor-plus.jpg
+Title: Hero Splendor Plus i3s and IBS 2018.jpg
+Author: Sonachalam 2k Ramalingame
+License: CC BY-SA 4.0
+Source: https://commons.wikimedia.org/wiki/File:Hero_Splendor_Plus_i3s_and_IBS_2018.jpg
+
+File: hero-xtreme-160r.jpg
+Title: Hero Xtreme 160R 4V 2027.jpg
+Author: 802xr
+License: CC BY 4.0
+Source: https://commons.wikimedia.org/wiki/File:Hero_Xtreme_160R_4V_2027.jpg
+
+File: honda-activa.jpg
+Title: Honda Activa 6G.jpg
+Author: Alka
+License: CC BY-SA 4.0
+Source: https://commons.wikimedia.org/wiki/File:Honda_Activa_6G.jpg
+
+File: honda-unicorn.jpg
+Title: Honda Unicorn (Space Grey).jpg
+Author: Jonathan Cumini (Eljona01)
+License: CC BY-SA 4.0
+Source: https://commons.wikimedia.org/wiki/File:Honda_Unicorn_(Space_Grey).jpg
+
+File: ktm-duke-200.jpg
+Title: KTM DUKE 200 front.JPG
+Author: じぶろ
+License: CC BY-SA 3.0
+Source: https://commons.wikimedia.org/wiki/File:KTM_DUKE_200_front.JPG
+
+File: ktm-duke-390.jpg
+Title: KTM Duke 390-01.jpg
+Author: Priwo
+License: Public domain
+Source: https://commons.wikimedia.org/wiki/File:KTM_Duke_390-01.jpg
+
+File: ktm-rc-200.jpg
+Title: KTM RC 200.jpg
+Author: Kabu Sawsaw
+License: CC BY 4.0
+Source: https://commons.wikimedia.org/wiki/File:KTM_RC_200.jpg
+
+File: mahindra-centuro.jpg
+Title: Mahindra centuro.jpg
+Author: Vinayak kumar
+License: CC BY-SA 4.0
+Source: https://commons.wikimedia.org/wiki/File:Mahindra_centuro.jpg
+
+File: mahindra-mojo-300.jpg
+Title: Mahindra Mojo UT 300 - Blue at Kanyakumari Sunset point.jpg
+Author: Dominic400
+License: CC BY-SA 4.0
+Source: https://commons.wikimedia.org/wiki/File:Mahindra_Mojo_UT_300_-_Blue_at_Kanyakumari_Sunset_point.jpg
+
+File: royal-enfield-bullet-350.jpg
+Title: Enfield Bullet 350, Kathgodam, India.jpg
+Author: Yann
+License: CC BY-SA 4.0
+Source: https://commons.wikimedia.org/wiki/File:Enfield_Bullet_350,_Kathgodam,_India.jpg
+
+File: royal-enfield-classic-350.jpg
+Title: Royal Enfield Classic 350.jpg
+Author: Tirthrajnbarot
+License: CC BY-SA 3.0
+Source: https://commons.wikimedia.org/wiki/File:Royal_Enfield_Classic_350.jpg
+
+File: suzuki-access-125.jpg
+Title: Suzuki Access 125, 2023.jpg
+Author: Faraz Sualeh
+License: CC BY 4.0
+Source: https://commons.wikimedia.org/wiki/File:Suzuki_Access_125,_2023.jpg
+
+File: tvs-apache-rtr-160.jpg
+Title: Apache RTR 160, -Owner Abhijat Shrivastava 2013-08-04 20-30.jpg
+Author: Abhijat23
+License: CC BY-SA 3.0
+Source: https://commons.wikimedia.org/wiki/File:Apache_RTR_160,_-Owner_Abhijat_Shrivastava_2013-08-04_20-30.jpg
+
+File: tvs-raider-125.jpg
+Title: TVS Raider.jpg
+Author: Ganesh Mohan T
+License: CC BY-SA 4.0
+Source: https://commons.wikimedia.org/wiki/File:TVS_Raider.jpg
+
+File: yamaha-r15.jpg
+Title: 2014 Yamaha YZF-R15.JPG
+Author: Rainmaker47
+License: CC BY-SA 4.0
+Source: https://commons.wikimedia.org/wiki/File:2014_Yamaha_YZF-R15.JPG
+
+File: royal-enfield-hunter-350.png
+Title: Hunter 350 side view India Model.png
+Author: Pintu dasaundhi
+License: CC BY-SA 4.0
+Source: https://commons.wikimedia.org/wiki/File:Hunter_350_side_view_India_Model.png
+
+File: suzuki-gixxer-sf.jpg
+Title: 2021 Suzuki Gixxer SF 250 (20211117).jpg
+Author: オーバードライブ83
+License: CC BY-SA 4.0
+Source: https://commons.wikimedia.org/wiki/File:2021_Suzuki_Gixxer_SF_250_(20211117).jpg
+
+File: yamaha-mt-15.jpg
+Title: 2018 Yamaha MT-15.jpg
+Author: Chanokchon
+License: CC BY-SA 4.0
+Source: https://commons.wikimedia.org/wiki/File:2018_Yamaha_MT-15.jpg
+
+Honda Shine 125 uses the Honda Unicorn image as a related same-brand commuter
+motorcycle because an exact Shine image was not verified. All other current
+motorcycle records have their own model-specific image files.

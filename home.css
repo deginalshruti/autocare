@@ -1111,6 +1111,46 @@
     .apw-topbar-center {
         display: none;
     }
+    .apw-header-main {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 10px;
+    }
+    .apw-logo {
+        grid-column: 1;
+        min-width: 0;
+        font-size: 17px;
+    }
+    .apw-header-actions {
+        grid-column: 2;
+        gap: 12px;
+    }
+    .apw-bike-pill,
+    .apw-search-pill {
+        grid-column: 1 / -1;
+        max-width: 100%;
+    }
+    .apw-search-pill {
+        min-width: 0;
+        width: 100%;
+        gap: 4px;
+    }
+    .apw-search-cat {
+        flex: 0 1 105px;
+        max-width: 38%;
+        padding: 0 7px;
+        font-size: 11px;
+    }
+    .apw-search-input {
+        min-width: 0;
+        padding: 0 4px;
+        font-size: 12px;
+    }
+    .apw-search-btn {
+        flex: 0 0 auto;
+        padding: 0 10px;
+        font-size: 12px;
+    }
     .apw-grid-4,
     .apw-grid-3,
     .apw-grid-2,

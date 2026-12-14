@@ -9,9 +9,6 @@
     <link rel="stylesheet" href="./Login.css">
     <link rel="stylesheet" href="./home.css">
     <script src="./autocare.js" defer></script>
-    <script src="./script.js" defer></script>
-    <script src="./data.js" defer></script>
-    <script src="./app.js" defer></script>
 </head>
 
 <body>
@@ -101,7 +98,7 @@
     <!-- 3. HERO SECTION WITH 3-STEP VEHICLE SELECTOR -->
     <section class="apw-hero" id="bike-selector">
         <div class="apw-hero-bg">
-            <img src="bikes.png" alt="Motorcycles in AutoCare neon showroom">
+            <img src="servicing.webp" alt="Motorcycle being serviced in a workshop">
             <div class="apw-hero-scrim"></div>
         </div>
 
@@ -207,6 +204,7 @@
                     <button type="button" class="apw-chip" data-brand="Yamaha">Yamaha</button>
                     <button type="button" class="apw-chip" data-brand="KTM">KTM</button>
                     <button type="button" class="apw-chip" data-brand="Suzuki">Suzuki</button>
+                    <button type="button" class="apw-chip" data-brand="Mahindra">Mahindra</button>
                 </div>
             </div>
             <div class="apw-grid-4" id="bike-models-grid"></div>
@@ -351,7 +349,7 @@
                     </div>
                 </div>
                 <div class="apw-promo-card apw-featured-tall">
-                    <img class="bg" src="spare.webp" alt="Chain and sprocket">
+                    <img class="bg" src="/api/part-image/PRD-0004" alt="Motorcycle chain and sprocket">
                     <div class="apw-promo-inner">
                         <div class="apw-kicker">Chain &amp; Sprocket</div>
                         <h3 class="apw-h2">SMOOTH EVERY RIDE</h3>
@@ -664,7 +662,7 @@
             </div>
             <div class="apw-ideas-grid">
                 <a href="./services.html?category=Brake+Parts" class="apw-card apw-idea-card">
-                    <img src="servicing.webp" alt="Brake check">
+                    <img src="/api/part-image/PRD-0002" alt="Motorcycle brake parts">
                     <div class="apw-idea-body"><div class="apw-kicker">Safety</div><strong>BRAKE CHECK</strong><p class="apw-sub">When to change brake pads</p></div>
                 </a>
                 <a href="./services.html?category=Oils+and+Lubricants" class="apw-card apw-idea-card">
@@ -672,7 +670,7 @@
                     <div class="apw-idea-body"><div class="apw-kicker">DIY</div><strong>HOME SERVICE KIT</strong><p class="apw-sub">Service your bike at home</p></div>
                 </a>
                 <a href="./services.html?category=Engine+Parts" class="apw-card apw-idea-card">
-                    <img src="mechanic.webp" alt="Engine rebuild">
+                    <img src="/api/part-image/PRD-0001" alt="Motorcycle engine parts">
                     <div class="apw-idea-body"><div class="apw-kicker">Repairs</div><strong>ENGINE REBUILD</strong><p class="apw-sub">Engine overhaul parts list</p></div>
                 </a>
                 <a href="./booking.html" class="apw-card apw-idea-card">
@@ -775,10 +773,10 @@
 
     <script>
         document.addEventListener("DOMContentLoaded", function () {
-            if (!window.AutoCareData) return;
+            if (!window.AutoCare) return;
 
-            const brandsMap = window.AutoCareData.brands || {};
-            const years = window.AutoCareData.years || [2020, 2021, 2022, 2023, 2024, 2025, 2026];
+            let brandsMap = {};
+            const years = [2020, 2021, 2022, 2023, 2024, 2025, 2026];
 
             const selBrand = document.getElementById("sel-brand");
             const selModel = document.getElementById("sel-model");
@@ -786,14 +784,6 @@
             const selSubmit = document.getElementById("sel-submit");
             const bikeForm = document.getElementById("hero-bike-form");
             const headerBikeLabel = document.getElementById("header-bike-label");
-
-            // Populate Brands
-            Object.keys(brandsMap).forEach(function (brand) {
-                const opt = document.createElement("option");
-                opt.value = brand;
-                opt.textContent = brand;
-                selBrand.appendChild(opt);
-            });
 
             selBrand.addEventListener("change", function () {
                 const brand = selBrand.value;
@@ -859,27 +849,41 @@
             // Render Shop by Your Bike 4-column grid
             const grid = document.getElementById("bike-models-grid");
             const chips = document.querySelectorAll("#bike-brand-chips .apw-chip");
+            let motorcycleRecords = [];
+            let motorcyclesLoaded = false;
+            let activeBikeBrand = "All";
+
+            function escapeHtml(value) {
+                return String(value).replace(/[&<>"']/g, function (character) {
+                    return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[character];
+                });
+            }
 
             function renderBikes(filterBrand) {
                 if (!grid) return;
-                const cards = [];
-                Object.keys(brandsMap).forEach(function (brand) {
-                    if (filterBrand !== "All" && brand !== filterBrand) return;
-                    brandsMap[brand].slice(0, 2).forEach(function (model) {
-                        cards.push({ brand: brand, model: model });
-                    });
+                if (!motorcyclesLoaded) {
+                    grid.innerHTML = '<div class="apw-card" style="grid-column:1/-1;text-align:center;">Loading motorcycle models…</div>';
+                    return;
+                }
+                const cards = motorcycleRecords.filter(function (item) {
+                    return filterBrand === "All" || item.brand === filterBrand;
                 });
+                if (!cards.length) {
+                    grid.innerHTML = '<div class="apw-card" style="grid-column:1/-1;text-align:center;">No motorcycle models are available for this brand.</div>';
+                    return;
+                }
 
-                grid.innerHTML = cards.slice(0, 8).map(function (item) {
+                grid.innerHTML = cards.map(function (item) {
                     const url = "./services.html?brand=" + encodeURIComponent(item.brand) + "&model=" + encodeURIComponent(item.model);
+                    const image = item.image || AutoCare.bikeFallbackUrl(item.brand, item.model);
                     return '<a href="' + url + '" class="apw-card apw-bike-card">' +
                         '<div class="apw-bike-thumb">' +
-                        '<img src="bikes.png" alt="' + item.brand + ' ' + item.model + '">' +
+                        '<img src="' + escapeHtml(image) + '" alt="' + escapeHtml(item.brand + " " + item.model) + '" loading="lazy">' +
                         '<span class="apw-bike-type">TWO-WHEELER</span>' +
                         '</div>' +
                         '<div class="apw-bike-body">' +
-                        '<div class="apw-bike-brand">' + item.brand + '</div>' +
-                        '<div class="apw-bike-name">' + item.model + '</div>' +
+                        '<div class="apw-bike-brand">' + escapeHtml(item.brand) + '</div>' +
+                        '<div class="apw-bike-name">' + escapeHtml(item.model) + '</div>' +
                         '<span class="apw-bike-link">View parts →</span>' +
                         '</div>' +
                         '</a>';
@@ -890,11 +894,36 @@
                 chip.addEventListener("click", function () {
                     chips.forEach(function (c) { c.classList.remove("is-active"); });
                     chip.classList.add("is-active");
-                    renderBikes(chip.getAttribute("data-brand") || "All");
+                    activeBikeBrand = chip.getAttribute("data-brand") || "All";
+                    renderBikes(activeBikeBrand);
                 });
             });
 
-            renderBikes("All");
+            renderBikes(activeBikeBrand);
+            AutoCare.api("/api/motorcycles").then(function (response) {
+                if (!Array.isArray(response.motorcycles)) {
+                    throw new Error("The motorcycle catalog response is invalid.");
+                }
+                motorcycleRecords = response.motorcycles;
+                brandsMap = {};
+                motorcycleRecords.forEach(function (item) {
+                    if (!brandsMap[item.brand]) brandsMap[item.brand] = [];
+                    brandsMap[item.brand].push(item.model);
+                });
+                selBrand.innerHTML = '<option value="">1. Select Brand</option>';
+                Object.keys(brandsMap).forEach(function (brand) {
+                    const option = document.createElement("option");
+                    option.value = brand;
+                    option.textContent = brand;
+                    selBrand.appendChild(option);
+                });
+                motorcyclesLoaded = true;
+                renderBikes(activeBikeBrand);
+            }).catch(function (error) {
+                motorcyclesLoaded = true;
+                grid.innerHTML = '<div class="apw-card" style="grid-column:1/-1;text-align:center;">Motorcycle models could not be loaded. Please try again later.</div>';
+                console.error("Could not load motorcycle models:", error);
+            });
         });
     </script>
 </body>

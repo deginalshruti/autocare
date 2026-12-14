@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Track Service | AutoCare</title>
+    <title>Track Order or Service | AutoCare</title>
     <link rel="icon" type="image/webp" href="logo.webp">
     <link rel="stylesheet" href="./autocare.css">
     <script src="./autocare.js" defer></script>
@@ -14,14 +14,14 @@
     <main class="ac-page">
         <div class="ac-container" style="max-width:960px;">
             <section class="ac-hero-banner">
-                <h1>Track Your Motorcycle Service</h1>
-                <p>Enter your Booking ID (e.g., <code>BK-2026-1001</code>) to check live service progress and assigned mechanic.</p>
+                <h1>Track Your Order or Motorcycle Service</h1>
+                <p>Enter an order ID (e.g., <code>ORD-2026-1001</code>) or service booking ID (e.g., <code>BK-2026-1001</code>) to check the latest progress.</p>
             </section>
 
             <section class="ac-card" style="margin-bottom:24px;">
                 <form id="track-form" style="display:flex;gap:12px;flex-wrap:wrap;">
-                    <input id="track-id" class="ac-input" style="flex:1;min-width:220px;" placeholder="Enter Booking ID (e.g. BK-2026-1001)" required>
-                    <button type="submit" class="ac-btn ac-btn-primary">Track Service</button>
+                    <input id="track-id" class="ac-input" style="flex:1;min-width:220px;" placeholder="Enter order or booking ID" required>
+                    <button type="submit" class="ac-btn ac-btn-primary">Track</button>
                 </form>
                 <div id="track-alert" class="ac-alert" style="margin-top:14px;margin-bottom:0;"></div>
             </section>
@@ -30,18 +30,25 @@
                 <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
                     <div>
                         <h2 id="res-id" style="color:var(--ac-cyan);"></h2>
-                        <p id="res-bike" style="color:var(--ac-muted);font-size:14px;"></p>
+                        <p id="res-description" style="color:var(--ac-muted);font-size:14px;"></p>
                     </div>
                     <span id="res-status" class="ac-status-pill"></span>
                 </div>
 
-                <div class="ac-grid-3" style="margin-bottom:16px;">
+                <div id="service-details" class="ac-grid-3" style="margin-bottom:16px;">
                     <div><small style="color:var(--ac-muted);">Customer</small><div id="res-customer" style="font-weight:600;"></div></div>
                     <div><small style="color:var(--ac-muted);">Assigned Mechanic</small><div id="res-mechanic" style="font-weight:600;color:var(--ac-pink);"></div></div>
                     <div><small style="color:var(--ac-muted);">Scheduled Slot</small><div id="res-slot" style="font-weight:600;"></div></div>
                 </div>
 
-                <h3 style="font-size:1rem;margin-top:18px;">Service Progress</h3>
+                <div id="order-details" class="ac-grid-3" style="display:none;margin-bottom:16px;">
+                    <div><small style="color:var(--ac-muted);">Customer</small><div id="order-customer" style="font-weight:600;"></div></div>
+                    <div><small style="color:var(--ac-muted);">Delivery Address</small><div id="order-address" style="font-weight:600;"></div></div>
+                    <div><small style="color:var(--ac-muted);">Payment / Total</small><div id="order-payment" style="font-weight:600;"></div></div>
+                </div>
+                <div id="order-items" style="display:none;margin-bottom:16px;"></div>
+
+                <h3 id="history-heading" style="font-size:1rem;margin-top:18px;">Status History</h3>
                 <div id="res-tracker" class="ac-tracker"></div>
             </section>
         </div>
@@ -57,30 +64,70 @@
             const input = document.getElementById("track-id");
             const alertEl = document.getElementById("track-alert");
             const resultEl = document.getElementById("track-result");
+            let requestId = 0;
+            let refreshTimer;
 
             async function lookup(id) {
+                const currentRequestId = ++requestId;
                 alertEl.className = "ac-alert";
+                alertEl.textContent = "";
                 try {
-                    const { booking, stages } = await AutoCare.api(`/api/bookings/${encodeURIComponent(id.trim())}`);
+                    const trackingId = id.trim();
+                    const isOrder = /^ORD-/i.test(trackingId);
+                    const response = isOrder
+                        ? await AutoCare.api(`/api/orders/${encodeURIComponent(trackingId)}`)
+                        : await AutoCare.api(`/api/bookings/${encodeURIComponent(trackingId)}`);
+                    if (currentRequestId !== requestId) return;
                     resultEl.style.display = "block";
-                    document.getElementById("res-id").textContent = booking.id;
-                    document.getElementById("res-bike").textContent = `${booking.brand} ${booking.model} • ${booking.serviceType}`;
-                    document.getElementById("res-status").textContent = booking.status;
-                    document.getElementById("res-customer").textContent = `${booking.customerName} (${booking.phone})`;
-                    document.getElementById("res-mechanic").textContent = booking.mechanic || "Unassigned";
-                    document.getElementById("res-slot").textContent = `${booking.date} • ${booking.timeSlot}`;
+                    const record = isOrder ? response.order : response.booking;
+                    document.getElementById("res-id").textContent = record.id;
+                    document.getElementById("res-status").textContent = record.status;
+                    document.getElementById("service-details").style.display = isOrder ? "none" : "grid";
+                    document.getElementById("order-details").style.display = isOrder ? "grid" : "none";
+                    document.getElementById("order-items").style.display = isOrder ? "block" : "none";
 
-                    const currentIdx = stages.indexOf(booking.status);
-                    document.getElementById("res-tracker").innerHTML = stages.map((st, idx) => {
-                        const cls = idx < currentIdx ? "done" : idx === currentIdx ? "current" : "";
-                        return `
-                            <div class="ac-step ${cls}">
-                                <div class="ac-step-num">${idx + 1}</div>
-                                <div>${st}</div>
-                            </div>
-                        `;
-                    }).join("");
+                    if (isOrder) {
+                        document.getElementById("res-description").textContent = "Spare-parts order";
+                        document.getElementById("order-customer").textContent = record.customerName;
+                        document.getElementById("order-address").textContent = record.deliveryAddress;
+                        document.getElementById("order-payment").textContent = `${record.paymentMethod} • ₹${record.total}`;
+                        const items = document.getElementById("order-items");
+                        items.replaceChildren();
+                        const heading = document.createElement("strong");
+                        heading.textContent = "Items";
+                        items.appendChild(heading);
+                        const list = document.createElement("ul");
+                        list.style.paddingLeft = "20px";
+                        for (const item of record.items) {
+                            const row = document.createElement("li");
+                            row.textContent = `${item.name} × ${item.qty}`;
+                            list.appendChild(row);
+                        }
+                        items.appendChild(list);
+                    } else {
+                        document.getElementById("res-description").textContent = `${record.brand} ${record.model} • ${record.serviceType}`;
+                        document.getElementById("res-customer").textContent = `${record.customerName} (${record.phone})`;
+                        document.getElementById("res-mechanic").textContent = record.mechanicName || record.mechanic || "Unassigned";
+                        document.getElementById("res-slot").textContent = `${record.preferredDate} • ${record.timeSlot}`;
+                    }
+
+                    const timeline = document.getElementById("res-tracker");
+                    timeline.replaceChildren();
+                    for (const [index, event] of record.history.entries()) {
+                        const step = document.createElement("div");
+                        step.className = `ac-step ${index === record.history.length - 1 ? "current" : "done"}`;
+                        const number = document.createElement("div");
+                        number.className = "ac-step-num";
+                        number.textContent = String(index + 1);
+                        const details = document.createElement("div");
+                        details.textContent = event.status;
+                        const timestamp = document.createElement("small");
+                        timestamp.textContent = new Date(event.changedAt).toLocaleString();
+                        step.append(number, details, timestamp);
+                        timeline.appendChild(step);
+                    }
                 } catch (err) {
+                    if (currentRequestId !== requestId) return;
                     resultEl.style.display = "none";
                     alertEl.className = "ac-alert error show";
                     alertEl.textContent = err.message;
@@ -90,12 +137,15 @@
             document.getElementById("track-form").addEventListener("submit", (e) => {
                 e.preventDefault();
                 lookup(input.value);
+                if (refreshTimer) clearInterval(refreshTimer);
+                refreshTimer = setInterval(() => lookup(input.value), 30000);
             });
 
             const params = new URLSearchParams(window.location.search);
             if (params.get("id")) {
                 input.value = params.get("id");
                 lookup(params.get("id"));
+                refreshTimer = setInterval(() => lookup(input.value), 30000);
             }
         });
     </script>

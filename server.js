@@ -2,858 +2,474 @@ require("dotenv").config();
 const express = require("express");
 const cors = require("cors");
 const path = require("path");
+const fs = require("fs");
 const bcrypt = require("bcryptjs");
+const crypto = require("crypto");
 const jwt = require("jsonwebtoken");
-const { readDb, writeDb } = require("./db/index");
-const { queueEmail, deliverEmailJob, sendPhoneOtp, verifyPhoneOtp, sendAdminSms, ensureNotificationTables } = require("./services/notifications");
+const db = require("./db/index");
+const { initDatabase } = require("./db/migrate");
+const notification = require("./services/notifications");
 
 const app = express();
-const PORT = process.env.PORT || 3000;
+const PORT = Number(process.env.PORT || 3000);
 const JWT_SECRET = process.env.JWT_SECRET || "autocare_dev_secret_change_in_prod";
+const motorcycleImageAssets = new Map([
+    ["bajaj|dominar 400", "bajaj-dominar-400.jpg"],
+    ["bajaj|pulsar ns200", "bajaj-pulsar-ns200.jpg"],
+    ["hero|splendor plus", "hero-splendor-plus.jpg"],
+    ["hero|xtreme 160r", "hero-xtreme-160r.jpg"],
+    ["honda|activa", "honda-activa.jpg"],
+    ["honda|shine 125", "honda-unicorn.jpg"],
+    ["ktm|duke 200", "ktm-duke-200.jpg"],
+    ["ktm|duke 390", "ktm-duke-390.jpg"],
+    ["ktm|rc 200", "ktm-rc-200.jpg"],
+    ["mahindra|centuro", "mahindra-centuro.jpg"],
+    ["mahindra|mojo 300", "mahindra-mojo-300.jpg"],
+    ["royal enfield|bullet 350", "royal-enfield-bullet-350.jpg"],
+    ["royal enfield|classic 350", "royal-enfield-classic-350.jpg"],
+    ["royal enfield|hunter 350", "royal-enfield-hunter-350.png"],
+    ["suzuki|access 125", "suzuki-access-125.jpg"],
+    ["suzuki|gixxer sf", "suzuki-gixxer-sf.jpg"],
+    ["tvs|apache rtr 160", "tvs-apache-rtr-160.jpg"],
+    ["tvs|raider 125", "tvs-raider-125.jpg"],
+    ["yamaha|mt 15", "yamaha-mt-15.jpg"],
+    ["yamaha|r15", "yamaha-r15.jpg"]
+]);
 
-const allowedOrigins = [
-    "http://localhost:3000",
-    "http://127.0.0.1:3000",
-    "http://localhost:5500",
-    "http://127.0.0.1:5500"
-];
+function normalizeBikePart(value) {
+    return String(value || "").trim().toLowerCase().replace(/[\s_-]+/g, " ");
+}
+
+function motorcycleImageAsset(brand, model) {
+    const normalizedBrand = normalizeBikePart(brand);
+    const normalizedModel = normalizeBikePart(model);
+    const exact = motorcycleImageAssets.get(`${normalizedBrand}|${normalizedModel}`);
+    if (exact) return exact;
+
+    for (const [key, fileName] of motorcycleImageAssets) {
+        if (key.startsWith(`${normalizedBrand}|`)) return fileName;
+    }
+
+    if (/activa|access|scooter|scooty/.test(normalizedModel)) return "honda-activa.jpg";
+    if (/duke|gixxer|mt 15|r15|rc|sport/.test(normalizedModel)) return "yamaha-r15.jpg";
+    return "hero-splendor-plus.jpg";
+}
+
+function productImageAsset(product) {
+    const name = String(product?.name || "").toLowerCase();
+    const category = String(product?.category || "").toLowerCase();
+    const description = String(product?.description || "").toLowerCase();
+    const details = `${name} ${category} ${description}`;
+
+    if (/service combo|combo pack|overhaul combo/.test(details)) return "motorcycle-parts-assortment.jpg";
+    if (/inner[\s-]?tube/.test(details)) return "bicycle-inner-tube.jpg";
+    if (/spark[\s-]?plug[\s-]?cap|plug[\s-]?cap|cap.*spark[\s-]?plug/.test(details)) return "motorcycle-spark-plug-cap.jpg";
+    if (/spark[\s-]?plug|ignition/.test(details)) return "motorcycle-spark-plug.jpg";
+    if (/brake[\s-]*(caliper|bleeder)|caliper.*bleeder|nipple/.test(details)) return "motorcycle-fasteners.jpg";
+    if (/brake/.test(details)) return "motorcycle-brake-pads.jpg";
+    if (/chain|sprocket/.test(details)) return "motorcycle-chain.jpg";
+    if (/gear[\s-]?(shift|change|lever)|shift lever/.test(details)) return "motorcycle-gear-lever.jpg";
+    if (/nuts?[\s/&-]*bolts?|fasteners?|hardware|bolt|screw|washer/.test(details)) return "motorcycle-fasteners.jpg";
+    if (/clutch[\s-]?cable|control cable/.test(details)) return "motorcycle-gear-lever.jpg";
+    if (/clutch|transmission/.test(details)) return "clutch-disc.jpg";
+    if (/tyre|tire/.test(details)) return "motorcycle-tyres.jpg";
+    if (/battery|batteries/.test(details)) return "motorcycle-battery.jpg";
+    if (/mirror/.test(details)) return "motorcycle-mirror.png";
+    if (/filter/.test(details)) return "motorcycle-air-filter.jpg";
+    if (/headlight|headlamp|light|indicator|lamp/.test(details)) return "motorcycle-headlight.jpg";
+    if (/lubricant|engine oil|oil/.test(details)) return "motor-oil-bottle.jpg";
+    if (/electrical|fuse/.test(details)) return "motorcycle-spark-plug.jpg";
+    if (/engine/.test(details)) {
+        return product?.id === "PRD-0013" ? "motorcycle-engine-component.jpg" : "motorcycle-engine-cutaway.jpg";
+    }
+    if (/accessor/.test(details)) return "motorcycle-parts-assortment.jpg";
+    return "motorcycle-parts-assortment.jpg";
+}
+
 app.use(cors({
     origin: (origin, cb) => {
-        if (!origin || allowedOrigins.includes(origin)) return cb(null, true);
-        return cb(new Error("CORS origin not allowed"));
+        if (!origin || ["http://localhost:3000","http://127.0.0.1:3000","http://localhost:5500","http://127.0.0.1:5500"].includes(origin)) return cb(null, true);
+        cb(new Error("CORS origin not allowed"));
     },
-    credentials: true,
-    methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
-    allowedHeaders: ["Content-Type", "Authorization"]
+    credentials:true,
+    methods:["GET","POST","PUT","PATCH","DELETE","OPTIONS"],
+    allowedHeaders:["Content-Type","Authorization"]
 }));
-app.use(express.json());
+app.use(express.json({limit:"1mb"}));
+app.use((req,res,next)=>{
+    let requestPath;
+    try { requestPath=decodeURIComponent(req.path).replace(/\\/g,"/").toLowerCase(); }
+    catch { return res.sendStatus(400); }
+    const privatePrefixes=["/db/","/services/","/node_modules/","/.git/"];
+    const privateFiles=new Set(["/db.json","/server.js","/package.json","/package-lock.json"]);
+    if(privateFiles.has(requestPath)||privatePrefixes.some(prefix=>requestPath.startsWith(prefix))||requestPath.endsWith(".sql")) {
+        return res.sendStatus(404);
+    }
+    next();
+});
 app.use(express.static(path.join(__dirname)));
 
-app.get("/api/health", (req, res) => {
-    try {
-        const db = readDb();
-        res.json({
-            status: "ok",
-            database: Array.isArray(db.users) ? "connected" : "error",
-            api: "available",
-            port: Number(PORT)
-        });
-    } catch (err) {
-        res.status(500).json({ status: "error", database: "disconnected", error: err.message });
-    }
-});
+function asyncRoute(fn) { return (req,res,next) => Promise.resolve(fn(req,res,next)).catch(next); }
 
-// ── AUTHENTICATION MIDDLEWARE ──
 function parseCookies(req) {
-    const list = {};
-    const rc = req.headers.cookie;
-    if (rc) {
-        rc.split(";").forEach(cookie => {
-            const parts = cookie.split("=");
-            list[parts.shift().trim()] = decodeURIComponent(parts.join("="));
-        });
-    }
-    return list;
-}
-
-function setAuthCookie(res, token) {
-    res.cookie("ac_token", token, {
-        httpOnly: true,
-        sameSite: "lax",
-        maxAge: 7 * 24 * 60 * 60 * 1000
+    const cookies={};
+    String(req.headers.cookie||"").split(";").forEach(part=>{
+        const i=part.indexOf("=");
+        if(i>=0)cookies[part.slice(0,i).trim()]=decodeURIComponent(part.slice(i+1).trim());
     });
+    return cookies;
 }
 
-function authenticateToken(req, res, next) {
-    const authHeader = req.headers.authorization;
-    const bearer = authHeader && authHeader.startsWith("Bearer ") ? authHeader.slice(7) : null;
-    const cookieToken = parseCookies(req).ac_token;
-    const token = bearer || cookieToken;
-    if (!token) {
-        return res.status(401).json({ error: "Authentication required. Please log in." });
-    }
+function setAuthCookie(res,token) {
+    res.cookie("ac_token",token,{httpOnly:true,sameSite:"lax",secure:process.env.NODE_ENV==="production",maxAge:7*24*60*60*1000});
+}
+
+async function authenticateToken(req,res,next) {
+    const auth=req.headers.authorization||"";
+    const bearer=auth.startsWith("Bearer ") ? auth.slice(7) : null;
+    const token=bearer||parseCookies(req).ac_token;
+    if(!token)return res.status(401).json({error:"Authentication required. Please log in."});
+    let payload;
+    try{payload=jwt.verify(token,JWT_SECRET);}
+    catch{return res.status(401).json({error:"Session expired or invalid."});}
     try {
-        req.user = jwt.verify(token, JWT_SECRET);
+        const user=await db.getUserById(payload.id);
+        if(!user)return res.status(401).json({error:"Session expired or invalid."});
+        if(!user.emailVerified)return res.status(403).json({error:"Please verify your email before using this account."});
+        req.user={...payload,id:user.id,email:user.email,role:user.role,fullName:user.fullName};
         next();
-    } catch {
-        return res.status(401).json({ error: "Session expired or invalid. Please log in again." });
+    } catch(err) {
+        next(err);
     }
 }
 
-function requireAdmin(req, res, next) {
-    if (!req.user || req.user.role !== "admin") {
-        return res.status(403).json({ error: "Administrator access required." });
-    }
+function requireAdmin(req,res,next) {
+    if(req.user?.role!=="admin")return res.status(403).json({error:"Administrator access required."});
     next();
 }
 
-// ── MODEL-SPECIFIC SVG FALLBACK IMAGE ──
-app.get("/api/bike-image/:brand/:model", (req, res) => {
-    const brand = decodeURIComponent(req.params.brand || "AutoCare");
-    const model = decodeURIComponent(req.params.model || "Motorcycle");
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360">
-        <defs>
-            <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stop-color="#0a102a"/>
-                <stop offset="50%" stop-color="#1e1b4b"/>
-                <stop offset="100%" stop-color="#4c1d95"/>
-            </linearGradient>
-        </defs>
-        <rect width="640" height="360" fill="url(#g)"/>
-        <circle cx="520" cy="70" r="90" fill="#26d9d0" fill-opacity="0.14"/>
-        <circle cx="120" cy="300" r="110" fill="#d946ef" fill-opacity="0.14"/>
-        <text x="50%" y="44%" dominant-baseline="middle" text-anchor="middle" fill="#26d9d0" font-family="Segoe UI, sans-serif" font-size="22" font-weight="700">${brand.toUpperCase()}</text>
-        <text x="50%" y="56%" dominant-baseline="middle" text-anchor="middle" fill="#ffffff" font-family="Segoe UI, sans-serif" font-size="34" font-weight="800">${model}</text>
-        <text x="50%" y="70%" dominant-baseline="middle" text-anchor="middle" fill="#94a3b8" font-family="Segoe UI, sans-serif" font-size="14">AutoCare Verified Motorcycle Model</text>
-    </svg>`;
-    res.setHeader("Content-Type", "image/svg+xml");
-    res.send(svg);
+function signUser(user) {
+    return jwt.sign({id:user.id,email:user.email,role:user.role,fullName:user.full_name||user.fullName},JWT_SECRET,{expiresIn:"7d"});
+}
+
+function publicUser(user) {
+    return {id:user.id,fullName:user.fullName||user.full_name,email:user.email,phone:user.phone,role:user.role,emailVerified:Boolean(user.emailVerified),createdAt:user.createdAt||user.created_at};
+}
+
+function validateProductionConfig() {
+    if(process.env.NODE_ENV==="production"&&(!process.env.JWT_SECRET||process.env.JWT_SECRET.length<32||process.env.JWT_SECRET==="autocare_dev_secret_change_in_prod"||process.env.JWT_SECRET.startsWith("change_this"))) {
+        throw new Error("Production requires a unique JWT_SECRET of at least 32 characters.");
+    }
+}
+
+function isStrongPassword(password) {
+    return typeof password==="string"&&password.length>=8&&/[A-Z]/.test(password)&&/[a-z]/.test(password)&&/\d/.test(password)&&/[^A-Za-z0-9]/.test(password);
+}
+
+app.get("/api/health",asyncRoute(async(req,res)=>{
+    await db.testConnection();
+    res.json({status:"ok",database:"connected",api:"available",port:PORT});
+}));
+
+app.get("/api/bike-image/:brand/:model",(req,res)=>{
+    const brand=req.params.brand||"AutoCare";
+    const model=req.params.model||"Motorcycle";
+    const imageName=motorcycleImageAsset(brand,model);
+    const imagePath=path.join(__dirname,"images","motorcycles",imageName);
+    if(fs.existsSync(imagePath))return res.sendFile(imagePath);
+    return res.sendFile(path.join(__dirname,"images","motorcycles","hero-splendor-plus.jpg"));
 });
 
-// ── DISTINCT PART-SPECIFIC SVG ILLUSTRATION ──
-app.get("/api/part-image/:id", (req, res) => {
-    const db = readDb();
-    const p = db.products.find(x => x.id === req.params.id);
-    const title = p ? p.name : "AutoCare Spare Part";
-    const cat = p ? p.category : "Spare Parts";
-    const sku = p ? p.sku : req.params.id;
-    const lower = title.toLowerCase();
+app.get("/api/part-image/:id",asyncRoute(async(req,res)=>{
+    const p=await db.getProductById(req.params.id);
+    const fileName=productImageAsset(p);
+    const imagePath=path.join(__dirname,"images","parts",fileName);
+    if(fs.existsSync(imagePath))return res.sendFile(imagePath);
+    return res.sendFile(path.join(__dirname,"images","parts","motorcycle-parts-assortment.jpg"));
+}));
 
-    let shape = `<circle cx="320" cy="145" r="54" fill="none" stroke="#26d9d0" stroke-width="10"/><circle cx="320" cy="145" r="22" fill="#d946ef" fill-opacity="0.4"/>`;
-    if (lower.includes("bolt") || lower.includes("screw") || lower.includes("washer")) {
-        shape = `<polygon points="320,90 365,115 365,165 320,190 275,165 275,115" fill="none" stroke="#26d9d0" stroke-width="8"/><circle cx="320" cy="140" r="18" fill="#d946ef" fill-opacity="0.5"/>`;
-    } else if (lower.includes("fuse")) {
-        shape = `<rect x="275" y="105" width="90" height="55" rx="10" fill="none" stroke="#f59e0b" stroke-width="8"/><line x1="295" y1="160" x2="295" y2="188" stroke="#26d9d0" stroke-width="8"/><line x1="345" y1="160" x2="345" y2="188" stroke="#26d9d0" stroke-width="8"/>`;
-    } else if (lower.includes("tyre")) {
-        shape = `<circle cx="320" cy="145" r="62" fill="none" stroke="#e2e8f0" stroke-width="16"/><circle cx="320" cy="145" r="34" fill="none" stroke="#26d9d0" stroke-width="4"/>`;
-    } else if (lower.includes("battery")) {
-        shape = `<rect x="260" y="100" width="120" height="82" rx="10" fill="none" stroke="#26d9d0" stroke-width="7"/><text x="320" y="148" text-anchor="middle" fill="#f472b6" font-size="26" font-weight="800">12V</text>`;
-    } else if (lower.includes("brake")) {
-        shape = `<path d="M270,115 Q320,85 370,115 L360,175 Q320,195 280,175 Z" fill="none" stroke="#f472b6" stroke-width="8"/><circle cx="320" cy="142" r="16" fill="#26d9d0" fill-opacity="0.5"/>`;
-    } else if (lower.includes("chain") || lower.includes("link")) {
-        shape = `<rect x="255" y="122" width="60" height="36" rx="18" fill="none" stroke="#26d9d0" stroke-width="8"/><rect x="325" y="122" width="60" height="36" rx="18" fill="none" stroke="#d946ef" stroke-width="8"/>`;
-    }
+app.get("/api/meta",asyncRoute(async(req,res)=>res.json(await db.getMeta())));
+app.get("/api/motorcycles",asyncRoute(async(req,res)=>res.json({motorcycles:await db.getMotorcycles(req.query.brand,req.query.q)})));
 
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360">
-        <defs>
-            <linearGradient id="pg" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stop-color="#070b20"/>
-                <stop offset="100%" stop-color="#1e1b4b"/>
-            </linearGradient>
-        </defs>
-        <rect width="640" height="360" fill="url(#pg)"/>
-        ${shape}
-        <text x="320" y="255" text-anchor="middle" fill="#26d9d0" font-family="Segoe UI, sans-serif" font-size="14" font-weight="700">${cat.toUpperCase()} • ${sku}</text>
-        <text x="320" y="285" text-anchor="middle" fill="#ffffff" font-family="Segoe UI, sans-serif" font-size="18" font-weight="700">${title.slice(0, 42)}</text>
-    </svg>`;
-    res.setHeader("Content-Type", "image/svg+xml");
-    res.send(svg);
-});
-
-// ── META & MOTORCYCLES ──
-app.get("/api/meta", (req, res) => {
-    const db = readDb();
-    res.json({
-        brands: db.brands,
-        motorcycles: db.motorcycles,
-        categories: db.categories,
-        serviceTypes: db.serviceTypes,
-        serviceSlots: db.serviceSlots,
-        orderStages: db.orderStages,
-        serviceStages: db.serviceStages,
-        mechanics: db.mechanics
-    });
-});
-
-app.get("/api/motorcycles", (req, res) => {
-    const db = readDb();
-    let list = db.motorcycles;
-    if (req.query.brand) {
-        list = list.filter(m => m.brand.toLowerCase() === String(req.query.brand).toLowerCase());
-    }
-    if (req.query.q) {
-        const q = String(req.query.q).toLowerCase();
-        list = list.filter(m => m.brand.toLowerCase().includes(q) || m.model.toLowerCase().includes(q));
-    }
-    res.json({ motorcycles: list });
-});
-
-// ── AUTHENTICATION (Fixes HTTP 405 & adds bcrypt + JWT + reset password) ──
-app.post("/api/auth/register", (req, res) => {
-    const { fullName, email, phone, password, confirmPassword } = req.body || {};
-    if (!fullName || !email || !phone || !password) {
-        return res.status(400).json({ error: "Full name, email, phone number, and password are required." });
-    }
-    if (confirmPassword !== undefined && password !== confirmPassword) {
-        return res.status(400).json({ error: "Passwords do not match." });
-    }
-    if (String(password).length < 6) {
-        return res.status(400).json({ error: "Password must be at least 6 characters." });
-    }
-    if (!/^\d{10}$/.test(String(phone).trim())) {
-        return res.status(400).json({ error: "Please enter a valid 10-digit phone number." });
-    }
-
-    const db = readDb();
-    const normalizedEmail = String(email).trim().toLowerCase();
-    if (db.users.some(u => u.email === normalizedEmail)) {
-        return res.status(409).json({ error: "An account with this email already exists." });
-    }
-
-    const newUser = {
-        id: `USR-${Date.now().toString().slice(-6)}`,
-        fullName: String(fullName).trim(),
-        email: normalizedEmail,
-        phone: String(phone).trim(),
-        passwordHash: bcrypt.hashSync(password, 10),
-        role: "customer",
-        emailVerified: false,
-        createdAt: new Date().toISOString()
-    };
-    db.users.push(newUser);
-    ensureNotificationTables(db);
-
-    const otp = Math.floor(100000 + Math.random() * 900000).toString();
-    db.emailVerifications.unshift({
-        id: `EV-${Date.now().toString().slice(-6)}`,
-        userId: newUser.id,
-        email: newUser.email,
-        otpHash: bcrypt.hashSync(otp, 8),
-        expiresAt: new Date(Date.now() + 10 * 60 * 1000).toISOString(),
-        attempts: 0,
-        verifiedAt: null,
-        createdAt: new Date().toISOString()
-    });
-    writeDb(db);
-
-    queueEmail({
-        userId: newUser.id,
-        to: newUser.email,
-        type: "email_verification",
-        title: "Verify Your AutoCare Email",
-        subject: "AutoCare Email Verification OTP",
-        html: `<p>Hi <strong>${newUser.fullName}</strong>,</p><p>Your AutoCare email verification OTP is:</p><h2 style="color:#26d9d0;letter-spacing:4px;">${otp}</h2><p>This code expires in 10 minutes.</p>`,
-        text: `Hi ${newUser.fullName}, your AutoCare email verification OTP is ${otp}. It expires in 10 minutes.`,
-        referenceId: newUser.id
-    });
-
-    const token = jwt.sign({ id: newUser.id, email: newUser.email, role: newUser.role, fullName: newUser.fullName }, JWT_SECRET, { expiresIn: "7d" });
-    res.status(201).json({
-        requiresVerification: true,
-        message: "Registration successful. Please verify the OTP sent to your email.",
-        token,
-        user: { id: newUser.id, fullName: newUser.fullName, email: newUser.email, phone: newUser.phone, role: newUser.role, emailVerified: false }
-    });
-});
-
-app.post("/api/auth/verify-email", (req, res) => {
-    const { email, otp } = req.body || {};
-    if (!email || !otp) {
-        return res.status(400).json({ error: "Email and OTP are required." });
-    }
-    const db = ensureNotificationTables(readDb());
-    const normalizedEmail = String(email).trim().toLowerCase();
-    const user = db.users.find(u => u.email === normalizedEmail);
-    const verif = db.emailVerifications.find(v => v.email === normalizedEmail && !v.verifiedAt);
-    if (!user || !verif) {
-        return res.status(400).json({ error: "No pending email verification found." });
-    }
-    if (new Date(verif.expiresAt).getTime() < Date.now()) {
-        return res.status(400).json({ error: "Verification OTP has expired." });
-    }
-    if (verif.attempts >= 5) {
-        return res.status(429).json({ error: "Too many failed verification attempts." });
-    }
-    verif.attempts += 1;
-    if (!bcrypt.compareSync(String(otp).trim(), verif.otpHash)) {
-        writeDb(db);
-        return res.status(400).json({ error: "Invalid verification OTP." });
-    }
-    verif.verifiedAt = new Date().toISOString();
-    user.emailVerified = true;
-    writeDb(db);
-
-    queueEmail({
-        userId: user.id,
-        to: user.email,
-        type: "welcome",
-        title: "Welcome to AutoCare!",
-        subject: "Welcome to AutoCare – Your Ride, Our Care",
-        html: `<p>Welcome, <strong>${user.fullName}</strong>!</p><p>Your AutoCare account (<strong>${user.email}</strong>) is now verified and active as of ${new Date(user.createdAt).toLocaleDateString()}.</p><p><a href="http://localhost:${PORT}/log.html" style="color:#26d9d0;">Login to AutoCare →</a></p><p>Need help? Contact support@autocare.in.</p>`,
-        text: `Welcome ${user.fullName}! Your AutoCare account (${user.email}) is verified. Login at http://localhost:${PORT}/log.html`,
-        referenceId: user.id,
-        dedupeKey: `welcome_${user.id}`
-    });
-
-    const token = jwt.sign({ id: user.id, email: user.email, role: user.role, fullName: user.fullName }, JWT_SECRET, { expiresIn: "7d" });
-    setAuthCookie(res, token);
-    res.json({
-        message: "Email verified successfully!",
-        token,
-        user: { id: user.id, fullName: user.fullName, email: user.email, phone: user.phone, role: user.role, emailVerified: true }
-    });
-});
-
-app.post("/api/auth/login", (req, res) => {
-    const { email, password } = req.body || {};
-    if (!email || !password) {
-        return res.status(400).json({ error: "Email and password are required." });
-    }
-    const db = readDb();
-    const normalizedEmail = String(email).trim().toLowerCase();
-    const user = db.users.find(u => u.email === normalizedEmail);
-    if (!user || !bcrypt.compareSync(password, user.passwordHash)) {
-        return res.status(401).json({ error: "Invalid email or password." });
-    }
-    const token = jwt.sign({ id: user.id, email: user.email, role: user.role, fullName: user.fullName }, JWT_SECRET, { expiresIn: "7d" });
-    setAuthCookie(res, token);
-
-    // Rate-limited login email notification (max 1 per 5 minutes per user)
-    ensureNotificationTables(db);
-    const recentLogin = db.notificationLogs.find(l => l.userId === user.id && l.notificationType === "login_alert" && (Date.now() - new Date(l.createdAt).getTime()) < 5 * 60 * 1000);
-    if (!recentLogin) {
-        const now = new Date();
-        queueEmail({
-            userId: user.id,
-            to: user.email,
-            type: "login_alert",
-            title: "New AutoCare Login Detected",
-            subject: "AutoCare Account Login Notification",
-            html: `<p>Hi <strong>${user.fullName}</strong>,</p><p>Your AutoCare account (<strong>${user.email}</strong>) was logged into on <strong>${now.toLocaleDateString()}</strong> at <strong>${now.toLocaleTimeString()}</strong>.</p><p>If this wasn't you, please reset your password immediately.</p>`,
-            text: `Hi ${user.fullName}, your AutoCare account (${user.email}) was logged into on ${now.toLocaleDateString()} at ${now.toLocaleTimeString()}.`,
-            referenceId: user.id
-        });
-    }
-
-    res.json({
-        token,
-        user: { id: user.id, fullName: user.fullName, email: user.email, phone: user.phone, role: user.role, emailVerified: user.emailVerified !== false }
-    });
-});
-
-app.post("/api/auth/forgot-password", (req, res) => {
-    const { email } = req.body || {};
-    const db = readDb();
-    const user = db.users.find(u => u.email === String(email || "").trim().toLowerCase());
-    if (!user) {
-        return res.status(404).json({ error: "No account found with that email address." });
-    }
-    const resetToken = Math.floor(100000 + Math.random() * 900000).toString();
-    user.resetToken = resetToken;
-    writeDb(db);
-    res.json({ message: "Password reset code generated.", resetToken });
-});
-
-app.post("/api/auth/reset-password", (req, res) => {
-    const { email, resetToken, newPassword } = req.body || {};
-    if (!email || !resetToken || !newPassword || String(newPassword).length < 6) {
-        return res.status(400).json({ error: "Email, reset code, and a new password (min 6 chars) are required." });
-    }
-    const db = readDb();
-    const user = db.users.find(u => u.email === String(email).trim().toLowerCase() && u.resetToken === String(resetToken).trim());
-    if (!user) {
-        return res.status(400).json({ error: "Invalid email or reset code." });
-    }
-    user.passwordHash = bcrypt.hashSync(newPassword, 10);
-    delete user.resetToken;
-    writeDb(db);
-    res.json({ message: "Password has been reset successfully. You can now log in." });
-});
-
-app.get("/api/auth/me", authenticateToken, (req, res) => {
-    const db = readDb();
-    const user = db.users.find(u => u.id === req.user.id);
-    if (!user) return res.status(404).json({ error: "User not found." });
-    const bookings = db.bookings.filter(b => b.userId === user.id || b.email === user.email);
-    const bikes = [...new Set(bookings.map(b => `${b.brand} ${b.model} (${b.registrationNumber})`))];
-    res.json({
-        user: {
-            id: user.id,
-            fullName: user.fullName,
-            email: user.email,
-            phone: user.phone,
-            role: user.role,
-            emailVerified: user.emailVerified !== false,
-            createdAt: user.createdAt,
-            motorcycles: bikes
-        }
-    });
-});
-
-app.post("/api/auth/logout", (req, res) => {
-    res.clearCookie("ac_token");
-    res.json({ message: "Logged out successfully." });
-});
-
-app.patch("/api/auth/profile", authenticateToken, (req, res) => {
-    const { fullName, phone } = req.body || {};
-    const db = readDb();
-    const user = db.users.find(u => u.id === req.user.id);
-    if (!user) return res.status(404).json({ error: "User not found." });
-    if (fullName) user.fullName = String(fullName).trim();
-    if (phone) {
-        if (!/^\d{10}$/.test(String(phone).trim())) {
-            return res.status(400).json({ error: "Please enter a valid 10-digit phone number." });
-        }
-        user.phone = String(phone).trim();
-    }
-    writeDb(db);
-    res.json({ user: { id: user.id, fullName: user.fullName, email: user.email, phone: user.phone, role: user.role, emailVerified: user.emailVerified !== false, createdAt: user.createdAt } });
-});
-
-app.post("/api/auth/change-password", authenticateToken, (req, res) => {
-    const { currentPassword, newPassword } = req.body || {};
-    if (!currentPassword || !newPassword || String(newPassword).length < 6) {
-        return res.status(400).json({ error: "Current password and a new password (min 6 chars) are required." });
-    }
-    const db = readDb();
-    const user = db.users.find(u => u.id === req.user.id);
-    if (!user || !bcrypt.compareSync(currentPassword, user.passwordHash)) {
-        return res.status(400).json({ error: "Current password is incorrect." });
-    }
-    user.passwordHash = bcrypt.hashSync(newPassword, 10);
-    writeDb(db);
-    res.json({ message: "Password updated successfully." });
-});
-
-// ── PRODUCTS CATALOGUE ──
-app.get("/api/products", (req, res) => {
-    const db = readDb();
-    let items = db.products;
-    const { brand, model, category, q, maxPrice, combo } = req.query;
-    if (brand) items = items.filter(p => p.brand.toLowerCase() === String(brand).toLowerCase());
-    if (model) items = items.filter(p => (p.compatibleModels || []).some(m => m.toLowerCase() === String(model).toLowerCase()));
-    if (category) items = items.filter(p => p.category.toLowerCase() === String(category).toLowerCase());
-    if (maxPrice) items = items.filter(p => Number(p.price) <= Number(maxPrice));
-    if (combo === "true") items = items.filter(p => Boolean(p.isCombo));
-    if (q) {
-        const term = String(q).toLowerCase();
-        items = items.filter(p =>
-            p.name.toLowerCase().includes(term) ||
-            p.sku.toLowerCase().includes(term) ||
-            p.brand.toLowerCase().includes(term) ||
-            p.category.toLowerCase().includes(term) ||
-            p.description.toLowerCase().includes(term)
-        );
-    }
-    res.json({ products: items });
-});
-
-app.get("/api/products/:id", (req, res) => {
-    const db = readDb();
-    const product = db.products.find(p => p.id === req.params.id);
-    if (!product) return res.status(404).json({ error: "Product not found." });
-    res.json({ product });
-});
-
-// ── ORDERS & CHECKOUT (Protected) ──
-app.get("/api/orders", authenticateToken, (req, res) => {
-    const db = readDb();
-    const orders = req.user.role === "admin"
-        ? db.orders
-        : db.orders.filter(o => o.userId === req.user.id || o.email === req.user.email);
-    res.json({ orders });
-});
-
-app.post("/api/orders", authenticateToken, (req, res) => {
-    const { customerName, phone, deliveryAddress, deliveryOption, paymentMethod, items } = req.body || {};
-    if (!customerName || !phone || !deliveryAddress || !Array.isArray(items) || items.length === 0) {
-        return res.status(400).json({ error: "Customer details, delivery address, and cart items are required." });
-    }
-
-    const db = readDb();
-    let subtotal = 0;
-    const verifiedItems = [];
-
-    for (const item of items) {
-        const prod = db.products.find(p => p.id === item.productId);
-        if (!prod) return res.status(404).json({ error: `Product ${item.productId} not found.` });
-        const qty = Number(item.quantity || item.qty || 1);
-        if (qty <= 0 || qty > prod.stock) {
-            return res.status(400).json({ error: `Insufficient stock for "${prod.name}". Available: ${prod.stock}.` });
-        }
-        prod.stock -= qty;
-        subtotal += prod.price * qty;
-        verifiedItems.push({ productId: prod.id, name: prod.name, quantity: qty, unitPrice: prod.price });
-    }
-
-    const deliveryCharge = deliveryOption === "Express" ? 149 : (subtotal >= 999 ? 0 : 79);
-    const gstAmount = Math.round(subtotal * 0.18);
-    const totalAmount = subtotal + deliveryCharge + gstAmount;
-
-    const order = {
-        id: `ORD-2026-${Math.floor(1000 + Math.random() * 9000)}`,
-        userId: req.user.id,
-        customerName: String(customerName).trim(),
-        email: req.user.email,
-        phone: String(phone).trim(),
-        deliveryAddress: String(deliveryAddress).trim(),
-        deliveryOption: deliveryOption || "Standard",
-        paymentMethod: paymentMethod || "COD",
-        paymentStatus: paymentMethod === "COD" ? "Pending" : "Paid",
-        items: verifiedItems,
-        subtotal,
-        deliveryCharge,
-        gstAmount,
-        totalAmount,
-        status: "Order Placed",
-        history: [{ status: "Order Placed", changedAt: new Date().toISOString() }],
-        createdAt: new Date().toISOString()
-    };
-
-    db.orders.unshift(order);
-    writeDb(db);
-
-    const paymentLabel = order.paymentMethod === "COD" ? "Payment Pending / Cash on Delivery" : order.paymentStatus;
-    const itemsHtml = order.items.map(i => `<li>${i.name} × ${i.quantity} — ₹${i.unitPrice * i.quantity}</li>`).join("");
-    queueEmail({
-        userId: order.userId,
-        to: order.email,
-        type: "order_confirmation",
-        title: `Order Confirmed: ${order.id}`,
-        subject: `AutoCare Order Confirmation – ${order.id}`,
-        html: `<p>Hi <strong>${order.customerName}</strong>,</p><p>Thank you for your order! Order ID: <strong>${order.id}</strong> (${new Date(order.createdAt).toLocaleDateString()})</p><ul>${itemsHtml}</ul><p>Subtotal: ₹${order.subtotal} | GST (18%): ₹${order.gstAmount} | Delivery: ₹${order.deliveryCharge}<br><strong>Grand Total: ₹${order.totalAmount}</strong></p><p>Payment: ${order.paymentMethod} (${paymentLabel})<br>Delivery Address: ${order.deliveryAddress}</p><p><a href="http://localhost:${PORT}/orders.html" style="color:#26d9d0;">Track Your Order →</a></p>`,
-        text: `Order ${order.id} confirmed! Total: ₹${order.totalAmount}. Payment: ${paymentLabel}. Track at http://localhost:${PORT}/orders.html`,
-        referenceId: order.id,
-        dedupeKey: `order_confirm_${order.id}`
-    });
-
-    res.status(201).json({ order });
-});
-
-app.post("/api/orders/:id/cancel", authenticateToken, (req, res) => {
-    const db = readDb();
-    const order = db.orders.find(o => o.id === req.params.id && (o.userId === req.user.id || req.user.role === "admin"));
-    if (!order) return res.status(404).json({ error: "Order not found." });
-    if (["Shipped", "Out for Delivery", "Delivered", "Cancelled"].includes(order.status)) {
-        return res.status(400).json({ error: `Order cannot be cancelled once it is "${order.status}".` });
-    }
-    order.status = "Cancelled";
-    order.history.push({ status: "Cancelled", changedAt: new Date().toISOString() });
-    writeDb(db);
-    res.json({ order });
-});
-
-// ── SERVICE BOOKINGS & TRACKING ──
-app.get("/api/bookings", authenticateToken, (req, res) => {
-    const db = readDb();
-    const bookings = req.user.role === "admin"
-        ? db.bookings
-        : db.bookings.filter(b => b.userId === req.user.id || b.email === req.user.email);
-    res.json({ bookings });
-});
-
-app.get("/api/bookings/:id", (req, res) => {
-    const db = readDb();
-    const id = req.params.id.toUpperCase();
-    const booking = db.bookings.find(b => b.id.toUpperCase() === id);
-    if (!booking) return res.status(404).json({ error: `No service booking found for ID "${id}".` });
-    res.json({ booking, stages: db.serviceStages });
-});
-
-app.post("/api/bookings", authenticateToken, (req, res) => {
-    const { brand, model, registrationNumber, customerName, phone, serviceType, serviceDescription, preferredDate, timeSlot, address, pickupDrop } = req.body || {};
-    if (!brand || !model || !registrationNumber || !customerName || !phone || !serviceType || !preferredDate || !timeSlot || !address) {
-        return res.status(400).json({ error: "Please complete all required service booking fields." });
-    }
-
-    const db = readDb();
-    const conflict = db.bookings.find(b => b.preferredDate === preferredDate && b.timeSlot === timeSlot && b.status !== "Cancelled");
-    if (conflict) {
-        return res.status(409).json({ error: `The time slot "${timeSlot}" on ${preferredDate} is already booked. Please choose another slot.` });
-    }
-
-    const booking = {
-        id: `BK-2026-${Math.floor(1000 + Math.random() * 9000)}`,
-        userId: req.user.id,
-        customerName: String(customerName).trim(),
-        phone: String(phone).trim(),
-        email: req.user.email,
-        brand,
-        model,
-        registrationNumber: String(registrationNumber).trim().toUpperCase(),
-        serviceType,
-        serviceDescription: String(serviceDescription || "").trim(),
-        preferredDate,
-        timeSlot,
-        address: String(address).trim(),
-        pickupDrop: Boolean(pickupDrop),
-        mechanicId: null,
-        mechanicName: "Unassigned",
-        estimatedCompletion: preferredDate,
-        status: "Booking Confirmed",
-        history: [{ status: "Booking Confirmed", changedAt: new Date().toISOString() }],
-        createdAt: new Date().toISOString()
-    };
-
-    db.bookings.unshift(booking);
-    writeDb(db);
-
-    queueEmail({
-        userId: booking.userId,
-        to: booking.email,
-        type: "service_confirmation",
-        title: `Service Booking Confirmed: ${booking.id}`,
-        subject: `AutoCare Service Booking – ${booking.id}`,
-        html: `<p>Hi <strong>${booking.customerName}</strong>,</p><p>Your motorcycle service booking <strong>${booking.id}</strong> is confirmed!</p><p><strong>Bike:</strong> ${booking.brand} ${booking.model} (${booking.registrationNumber})<br><strong>Service:</strong> ${booking.serviceType}<br><strong>Date &amp; Slot:</strong> ${booking.preferredDate} • ${booking.timeSlot}<br><strong>Pickup &amp; Drop:</strong> ${booking.pickupDrop ? "Yes" : "No"}<br><strong>Address:</strong> ${booking.address}</p><p><a href="http://localhost:${PORT}/track.html?id=${booking.id}" style="color:#26d9d0;">Track Service Progress →</a></p>`,
-        text: `Service booking ${booking.id} confirmed for ${booking.brand} ${booking.model} on ${booking.preferredDate} (${booking.timeSlot}).`,
-        referenceId: booking.id,
-        dedupeKey: `booking_confirm_${booking.id}`
-    });
-
-    res.status(201).json({ booking });
-});
-
-// ── FEEDBACK & REVIEWS (Protected) ──
-app.get("/api/feedback", (req, res) => {
-    const db = readDb();
-    res.json({ feedback: db.feedback });
-});
-
-app.post("/api/feedback", authenticateToken, (req, res) => {
-    const { referenceId, rating, comment } = req.body || {};
-    const refId = String(referenceId || "").trim().toUpperCase();
-    const stars = Number(rating);
-    if (!refId || !stars || stars < 1 || stars > 5 || !comment) {
-        return res.status(400).json({ error: "Reference ID, rating (1-5), and comment are required." });
-    }
-
-    const db = readDb();
-    if (db.feedback.some(f => f.userId === req.user.id && f.referenceId === refId)) {
-        return res.status(409).json({ error: "You have already submitted feedback for this reference ID." });
-    }
-
-    const booking = db.bookings.find(b => b.id.toUpperCase() === refId);
-    const order = db.orders.find(o => o.id.toUpperCase() === refId);
-
-    if (booking) {
-        if (!["Ready for Delivery", "Completed"].includes(booking.status)) {
-            return res.status(400).json({ error: `Feedback can only be submitted after service completion. Current status: "${booking.status}".` });
-        }
-    } else if (order) {
-        if (order.status !== "Delivered") {
-            return res.status(400).json({ error: `Feedback can only be submitted after order delivery. Current status: "${order.status}".` });
-        }
-    } else {
-        return res.status(404).json({ error: `No booking or order found with ID "${refId}".` });
-    }
-
-    const entry = {
-        id: `FB-${Date.now().toString().slice(-6)}`,
-        userId: req.user.id,
-        referenceId: refId,
-        referenceType: booking ? "service" : "product",
-        customerName: req.user.fullName,
-        rating: stars,
-        comment: String(comment).trim(),
-        createdAt: new Date().toISOString()
-    };
-    db.feedback.unshift(entry);
-    writeDb(db);
-    res.status(201).json({ feedback: entry });
-});
-
-// ── ADMIN APIs (Protected: Admin Only) ──
-app.get("/api/admin/overview", authenticateToken, requireAdmin, (req, res) => {
-    const db = readDb();
-    const totalSales = db.orders.filter(o => o.status !== "Cancelled").reduce((s, o) => s + o.totalAmount, 0);
-    res.json({
-        stats: {
-            customers: db.users.filter(u => u.role === "customer").length,
-            orders: db.orders.length,
-            bookings: db.bookings.length,
-            totalSales
-        },
-        customers: db.users.filter(u => u.role === "customer").map(({ passwordHash, ...u }) => u),
-        orders: db.orders,
-        bookings: db.bookings,
-        products: db.products,
-        feedback: db.feedback,
-        mechanics: db.mechanics
-    });
-});
-
-app.patch("/api/admin/orders/:id", authenticateToken, requireAdmin, (req, res) => {
-    const db = readDb();
-    const order = db.orders.find(o => o.id === req.params.id);
-    if (!order) return res.status(404).json({ error: "Order not found." });
-    const prevStatus = order.status;
-    if (req.body.status && req.body.status !== prevStatus) {
-        order.status = req.body.status;
-        order.history.push({ status: req.body.status, changedAt: new Date().toISOString() });
-        writeDb(db);
-
-        queueEmail({
-            userId: order.userId,
-            to: order.email,
-            type: "order_status",
-            title: `Order ${order.id}: ${order.status}`,
-            subject: `AutoCare Order Update (${order.id}) – ${order.status}`,
-            html: `<p>Hi <strong>${order.customerName}</strong>,</p><p>Your order <strong>${order.id}</strong> status has been updated from <strong>${prevStatus}</strong> to <strong style="color:#26d9d0;">${order.status}</strong>.</p><p><a href="http://localhost:${PORT}/orders.html" style="color:#26d9d0;">Track Order →</a></p>`,
-            text: `Order ${order.id} updated from ${prevStatus} to ${order.status}.`,
-            referenceId: order.id,
-            dedupeKey: `order_${order.id}_${order.status}`
-        });
-    } else {
-        writeDb(db);
-    }
-    res.json({ order });
-});
-
-app.patch("/api/admin/bookings/:id", authenticateToken, requireAdmin, (req, res) => {
-    const db = readDb();
-    const booking = db.bookings.find(b => b.id === req.params.id);
-    if (!booking) return res.status(404).json({ error: "Booking not found." });
-    if (req.body.mechanicName !== undefined) {
-        booking.mechanicName = req.body.mechanicName;
-    }
-    const prevStatus = booking.status;
-    if (req.body.status) {
-        booking.status = req.body.status;
-        booking.history.push({ status: req.body.status, changedAt: new Date().toISOString() });
-    }
-    writeDb(db);
-
-    if (booking.email && (req.body.status !== prevStatus || req.body.mechanicName)) {
-        queueEmail({
-            userId: booking.userId,
-            to: booking.email,
-            type: "service_status",
-            title: `Service ${booking.id}: ${booking.status}`,
-            subject: `AutoCare Service Update (${booking.id}) – ${booking.status}`,
-            html: `<p>Hi <strong>${booking.customerName}</strong>,</p><p>Your service booking <strong>${booking.id}</strong> (${booking.brand} ${booking.model}) is now <strong style="color:#26d9d0;">${booking.status}</strong>.</p><p><strong>Assigned Mechanic:</strong> ${booking.mechanicName}<br><strong>Estimated Completion:</strong> ${booking.estimatedCompletion}</p><p><a href="http://localhost:${PORT}/track.html?id=${booking.id}" style="color:#26d9d0;">Track Service →</a></p>`,
-            text: `Service ${booking.id} (${booking.brand} ${booking.model}) is now ${booking.status}. Mechanic: ${booking.mechanicName}.`,
-            referenceId: booking.id,
-            dedupeKey: `booking_${booking.id}_${booking.status}_${booking.mechanicName}`
-        });
-    }
-    res.json({ booking });
-});
-
-app.post("/api/admin/products", authenticateToken, requireAdmin, (req, res) => {
-    const { name, brand, model, category, price, stock, description } = req.body || {};
-    if (!name || !brand || !model || !category || !price) {
-        return res.status(400).json({ error: "Name, brand, model, category, and price are required." });
-    }
-    const db = readDb();
-    const product = {
-        id: `PRD-${Date.now().toString().slice(-6)}`,
-        sku: `AC-${brand.slice(0, 2).toUpperCase()}-${Date.now().toString().slice(-4)}`,
-        name: String(name).trim(),
-        brand,
-        compatibleModels: [model],
-        category,
-        price: Number(price),
-        stock: Number(stock || 10),
-        image: "spare.webp",
-        description: String(description || `Genuine ${brand} ${model} spare part.`).trim(),
-        specifications: { Brand: brand, Model: model }
-    };
-    db.products.unshift(product);
-    writeDb(db);
-    res.status(201).json({ product });
-});
-
-// ── PHONE OTP TRACKING (Never reveals registration before OTP verification) ──
-app.post("/api/otp/send", async (req, res) => {
+app.post("/api/auth/register",asyncRoute(async(req,res)=>{
+    const {fullName,email,phone,password,confirmPassword}=req.body||{};
+    if(!fullName||!email||!phone||!password)return res.status(400).json({error:"Full name, email, phone number, and password are required."});
+    if(confirmPassword!==undefined&&password!==confirmPassword)return res.status(400).json({error:"Passwords do not match."});
+    if(!isStrongPassword(password))return res.status(400).json({error:"Password must be at least 8 characters and include an uppercase letter, a lowercase letter, a number, and a symbol."});
+    if(!/^\d{10}$/.test(String(phone).trim()))return res.status(400).json({error:"Please enter a valid 10-digit phone number."});
+    const normalizedEmail=String(email).trim().toLowerCase();
+    if(await db.getUserByEmail(normalizedEmail))return res.status(409).json({error:"An account with this email already exists."});
+    const user=await db.createUser({fullName:String(fullName).trim(),email:normalizedEmail,phone:String(phone).trim(),passwordHash:bcrypt.hashSync(password,10)});
+    const verification=await notification.createEmailVerification(user.id,normalizedEmail);
     try {
-        const result = await sendPhoneOtp(req.body && req.body.phone);
-        res.json({
-            message: "If this number is valid, an OTP request has been processed.",
-            deliveryStatus: result.deliveryStatus,
-            providerMessage: result.providerMessage
-        });
-    } catch (err) {
-        res.status(400).json({ error: err.message });
+        await notification.sendVerificationEmail(user.id,normalizedEmail,verification,user.fullName);
+    } catch(err) {
+        return res.status(err.httpStatus||502).json({error:err.publicMessage||"The verification email could not be sent. Please try again."});
     }
-});
+    res.status(201).json({requiresVerification:true,message:"Your verification email was accepted by the mail provider. Check your inbox and spam folder.",user:publicUser({...user,fullName:user.fullName,emailVerified:false})});
+}));
 
-app.post("/api/otp/verify", (req, res) => {
+app.post("/api/auth/resend-verification",asyncRoute(async(req,res)=>{
+    const email=String(req.body?.email||"").trim().toLowerCase();
+    if(!email)return res.status(400).json({error:"Email is required."});
+    const user=await db.getUserByEmail(email);
+    if(!user||user.emailVerified)return res.status(404).json({error:"No pending email verification was found for that address."});
+    const verification=await notification.createEmailVerification(user.id,email);
     try {
-        const { phone, otp } = req.body || {};
-        verifyPhoneOtp(phone, otp);
-        const trackingToken = jwt.sign({ phone: String(phone).trim(), scope: "phone_tracking" }, JWT_SECRET, { expiresIn: "30m" });
-        res.json({ verified: true, trackingToken });
-    } catch (err) {
-        res.status(400).json({ error: err.message });
+        await notification.sendVerificationEmail(user.id,email,verification,user.fullName);
+    } catch(err) {
+        return res.status(err.httpStatus||502).json({error:err.publicMessage||"The verification email could not be sent. Please try again."});
     }
-});
+    res.json({message:"Your verification email was accepted by the mail provider. Check your inbox and spam folder."});
+}));
 
-app.get("/api/track/phone", (req, res) => {
-    const authHeader = req.headers.authorization;
-    const token = authHeader && authHeader.startsWith("Bearer ") ? authHeader.slice(7) : null;
-    if (!token) {
-        return res.status(401).json({ error: "OTP verification required to view tracking details." });
-    }
+app.post("/api/auth/verify-email",asyncRoute(async(req,res)=>{
+    const {email,otp}=req.body||{};
+    if(!email||!otp)return res.status(400).json({error:"Email and OTP are required."});
+    await notification.verifyEmailOtp(String(email).trim().toLowerCase(),otp);
+    const user=await db.getUserByEmail(String(email).trim().toLowerCase());
+    await notification.queueEmail({userId:user.id,to:user.email,type:"welcome",title:"Welcome to AutoCare!",subject:"Welcome to AutoCare",html:"<p>Your account is now verified.</p>",text:"Your AutoCare account is verified.",referenceId:user.id,dedupeKey:`welcome_${user.id}`});
+    const token=signUser(user);
+    setAuthCookie(res,token);
+    res.json({message:"Email verified successfully!",token,user:publicUser({...user,fullName:user.fullName,emailVerified:true})});
+}));
+
+app.post("/api/auth/login",asyncRoute(async(req,res)=>{
+    const {email,password}=req.body||{};
+    if(!email||!password)return res.status(400).json({error:"Email and password are required."});
+    const user=await db.getUserByEmail(String(email).trim().toLowerCase());
+    if(!user||!bcrypt.compareSync(password,user.passwordHash))return res.status(401).json({error:"Invalid email or password."});
+    if(!user.emailVerified)return res.status(403).json({error:"Please verify your email before logging in. Use the resend option on the sign-up page if you need a new code."});
+    const token=signUser(user);
+    setAuthCookie(res,token);
+    const safeName=String(user.fullName).replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
+    await notification.queueEmail({userId:user.id,to:user.email,type:"login_alert",title:"New AutoCare Login Detected",subject:"AutoCare Account Login Notification",html:`<p>Hi ${safeName}, your account was logged into.</p>`,text:`Hi ${user.fullName}, your account was logged into.`,referenceId:user.id,dedupeKey:`login_${user.id}_${Math.floor(Date.now()/300000)}`});
+    res.json({token,user:publicUser({...user,fullName:user.fullName,emailVerified:Boolean(user.emailVerified)})});
+}));
+
+app.post("/api/auth/forgot-password",asyncRoute(async(req,res)=>{
+    const email=String(req.body?.email||"").trim().toLowerCase();
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return res.status(400).json({error:"Enter a valid email address."});
+    const user=await db.getUserByEmail(email);
+    if(!user)return res.json({message:"If an account exists for that address, password reset instructions will be sent."});
+    const resetToken=crypto.randomBytes(32).toString("hex");
+    const resetTokenHash=crypto.createHash("sha256").update(resetToken).digest("hex");
+    await db.setResetToken(email,resetTokenHash);
     try {
-        const payload = jwt.verify(token, JWT_SECRET);
-        if (payload.scope !== "phone_tracking" || !payload.phone) {
-            return res.status(403).json({ error: "Invalid tracking session." });
-        }
-        const db = readDb();
-        const orders = db.orders.filter(o => o.phone === payload.phone);
-        const bookings = db.bookings.filter(b => b.phone === payload.phone);
-        res.json({ phone: payload.phone, orders, bookings, serviceStages: db.serviceStages, orderStages: db.orderStages });
-    } catch {
-        res.status(401).json({ error: "Tracking session expired. Please verify OTP again." });
+        await notification.sendPasswordResetEmail(user.id,email,resetToken,user.fullName);
+    } catch(err) {
+        await db.clearResetToken(email);
+        return res.status(err.httpStatus||502).json({error:err.publicMessage||"Password reset email could not be sent. Please try again later."});
     }
+    res.json({message:"Password reset instructions were accepted by the mail provider. Check your inbox and spam folder."});
+}));
+
+app.post("/api/auth/reset-password",asyncRoute(async(req,res)=>{
+    const {email,resetToken,newPassword}=req.body||{};
+    if(!email||!resetToken||!isStrongPassword(newPassword))return res.status(400).json({error:"Email, reset token, and a strong new password are required."});
+    const tokenHash=crypto.createHash("sha256").update(String(resetToken).trim()).digest("hex");
+    const ok=await db.resetPassword(String(email).trim().toLowerCase(),tokenHash,bcrypt.hashSync(newPassword,10));
+    if(!ok)return res.status(400).json({error:"Invalid email or reset code."});
+    res.json({message:"Password has been reset successfully. You can now log in."});
+}));
+
+app.get("/api/auth/me",authenticateToken,asyncRoute(async(req,res)=>{
+    const user=await db.getUserById(req.user.id);
+    if(!user)return res.status(404).json({error:"User not found."});
+    const bookings=await db.getBookings(req.user.id,false);
+    const motorcycles=[...new Set(bookings.map(b=>`${b.brand} ${b.model} (${b.registration_number||b.registrationNumber})`))];
+    res.json({user:publicUser({...user,fullName:user.fullName,motorcycles})});
+}));
+
+app.post("/api/auth/logout",(req,res)=>{res.clearCookie("ac_token");res.json({message:"Logged out successfully."});});
+
+app.patch("/api/auth/profile",authenticateToken,asyncRoute(async(req,res)=>{
+    const {fullName,phone}=req.body||{};
+    const current=await db.getUserById(req.user.id);
+    if(!current)return res.status(404).json({error:"User not found."});
+    if(phone&&!/^\d{10}$/.test(String(phone).trim()))return res.status(400).json({error:"Please enter a valid 10-digit phone number."});
+    const user=await db.updateUserProfile(req.user.id,String(fullName||current.fullName).trim(),String(phone||current.phone).trim());
+    res.json({user:publicUser({...user,fullName:user.fullName,emailVerified:Boolean(user.emailVerified)})});
+}));
+
+app.post("/api/auth/change-password",authenticateToken,asyncRoute(async(req,res)=>{
+    const {currentPassword,newPassword}=req.body||{};
+    if(!currentPassword||!isStrongPassword(newPassword))return res.status(400).json({error:"Current password and a strong new password are required."});
+    const user=await db.getUserById(req.user.id);
+    if(!user||!bcrypt.compareSync(currentPassword,user.passwordHash))return res.status(400).json({error:"Current password is incorrect."});
+    await db.setUserPassword(req.user.id,bcrypt.hashSync(newPassword,10));
+    res.json({message:"Password updated successfully."});
+}));
+
+app.get("/api/products",asyncRoute(async(req,res)=>res.json({products:await db.getProducts(req.query)})));
+app.get("/api/products/:id",asyncRoute(async(req,res)=>{
+    const product=await db.getProductById(req.params.id);
+    if(!product)return res.status(404).json({error:"Product not found."});
+    res.json({product});
+}));
+
+app.get("/api/cart",authenticateToken,asyncRoute(async(req,res)=>res.json({cart:await db.getCart(req.user.id)})));
+app.put("/api/cart",authenticateToken,asyncRoute(async(req,res)=>{
+    if(!Array.isArray(req.body?.items))return res.status(400).json({error:"Cart items must be provided as a list."});
+    res.json({cart:await db.replaceCart(req.user.id,req.body.items)});
+}));
+
+app.get("/api/orders",authenticateToken,asyncRoute(async(req,res)=>res.json({orders:await db.getOrders(req.user.id,req.user.role==="admin")})));
+app.get("/api/orders/:id",authenticateToken,asyncRoute(async(req,res)=>{
+    const order=await db.getOrderById(req.params.id);
+    if(!order||(req.user.role!=="admin"&&String(order.user_id)!==String(req.user.id)))return res.status(404).json({error:"Order not found."});
+    const meta=await db.getMeta();
+    res.json({order,stages:meta.orderStages});
+}));
+app.post("/api/orders",authenticateToken,asyncRoute(async(req,res)=>{
+    const user=await db.getUserById(req.user.id);
+    const order=await db.createOrder(user,req.body||{});
+    const historyId=order.history[order.history.length-1]?.id;
+    await notification.queueEmail({userId:user.id,to:user.email,type:"order_status",title:`Order ${order.id}: ${order.status}`,subject:`AutoCare Order Update - ${order.id}`,html:`<p>Your order has been placed. Current status: <strong>${order.status}</strong>. Total: ₹${order.total}.</p>`,text:`Order ${order.id} has been placed. Current status: ${order.status}. Total: ₹${order.total}.`,referenceId:order.id,dedupeKey:`order-status-${historyId}`});
+    res.status(201).json({order});
+}));
+app.post("/api/orders/:id/cancel",authenticateToken,asyncRoute(async(req,res)=>{
+    const result=await db.cancelOrder(req.params.id,req.user.id,req.user.role==="admin");
+    if(!result)return res.status(404).json({error:"Order not found."});
+    const order=result.order;
+    const user=order.user_id?await db.getUserById(order.user_id):null;
+    const historyId=order.history[order.history.length-1]?.id;
+    await notification.queueEmail({userId:order.user_id||null,to:user?.email||order.email,type:"order_status",title:`Order ${order.id}: ${order.status}`,subject:`AutoCare Order Update - ${order.id}`,html:`<p>Your order status is now <strong>${order.status}</strong>.</p>`,text:`Order ${order.id} is now ${order.status}.`,referenceId:order.id,dedupeKey:`order-status-${historyId}`});
+    res.json({order:result.order});
+}));
+
+app.get("/api/bookings",authenticateToken,asyncRoute(async(req,res)=>res.json({bookings:await db.getBookings(req.user.id,req.user.role==="admin")})));
+app.get("/api/bookings/:id",authenticateToken,asyncRoute(async(req,res)=>{
+    const booking=await db.getBookingById(req.params.id);
+    if(!booking||(req.user.role!=="admin"&&String(booking.user_id)!==String(req.user.id)))return res.status(404).json({error:"Service booking not found."});
+    const meta=await db.getMeta();
+    res.json({booking,stages:meta.serviceStages});
+}));
+app.post("/api/bookings",authenticateToken,asyncRoute(async(req,res)=>{
+    const user=await db.getUserById(req.user.id);
+    const required=["brand","model","registrationNumber","customerName","phone","serviceType","preferredDate","timeSlot","address"];
+    if(required.some(k=>!req.body?.[k]))return res.status(400).json({error:"Please complete all required service booking fields."});
+    const booking=await db.createBooking(user,req.body);
+    const historyId=booking.history[booking.history.length-1]?.id;
+    await notification.queueEmail({userId:user.id,to:user.email,type:"service_status",title:`Service ${booking.id}: ${booking.status}`,subject:`AutoCare Service Update - ${booking.id}`,html:`<p>Your service booking <strong>${booking.id}</strong> has been received. Current status: <strong>${booking.status}</strong>.</p>`,text:`Service booking ${booking.id} has been received. Current status: ${booking.status}.`,referenceId:booking.id,dedupeKey:`service-status-${historyId}`});
+    res.status(201).json({booking});
+}));
+
+app.get("/api/feedback",asyncRoute(async(req,res)=>res.json({feedback:await db.getFeedback()})));
+app.post("/api/feedback",authenticateToken,asyncRoute(async(req,res)=>{
+    const {referenceId,rating,comment}=req.body||{};
+    const stars=Number(rating);
+    if(!referenceId||stars<1||stars>5||!comment)return res.status(400).json({error:"Reference ID, rating (1-5), and comment are required."});
+    const user=await db.getUserById(req.user.id);
+    const feedback=await db.createFeedback({...user,fullName:user.fullName},String(referenceId).trim().toUpperCase(),stars,String(comment).trim());
+    res.status(201).json({feedback});
+}));
+
+app.get("/api/admin/overview",authenticateToken,requireAdmin,asyncRoute(async(req,res)=>{
+    const [meta,customers,orders,bookings,products,feedback] = await Promise.all([
+        db.getMeta(), db.getCustomers(), db.getOrders(null,true), db.getBookings(null,true), db.getProducts({}), db.getFeedback()
+    ]);
+    res.json({stats:{customers:customers.length,orders:orders.length,bookings:bookings.length,totalSales:orders.filter(o=>o.status!=="Cancelled").reduce((n,o)=>n+Number(o.total||0),0)},customers,orders,bookings,products,feedback,mechanics:meta.mechanics});
+}));
+app.patch("/api/admin/orders/:id",authenticateToken,requireAdmin,asyncRoute(async(req,res)=>{
+    const result=await db.updateOrderStatus(req.params.id,req.body.status);
+    if(!result)return res.status(404).json({error:"Order not found."});
+    const order=result.order;
+    const user=order.user_id?await db.getUserById(order.user_id):null;
+    const historyId=order.history[order.history.length-1]?.id;
+    await notification.queueEmail({userId:order.user_id||null,to:user?.email||order.email,type:"order_status",title:`Order ${order.id}: ${order.status}`,subject:`AutoCare Order Update - ${order.id}`,html:`<p>Your order status is now <strong>${order.status}</strong>.</p>`,text:`Order ${order.id} is now ${order.status}.`,referenceId:order.id,dedupeKey:`order-status-${historyId}`});
+    res.json({order});
+}));
+app.patch("/api/admin/bookings/:id",authenticateToken,requireAdmin,asyncRoute(async(req,res)=>{
+    const result=await db.updateBooking(req.params.id,req.body||{});
+    if(!result)return res.status(404).json({error:"Booking not found."});
+    const booking=result.booking;
+    const user=booking.user_id?await db.getUserById(booking.user_id):null;
+    const historyId=booking.history[booking.history.length-1]?.id;
+    await notification.queueEmail({userId:booking.user_id||null,to:user?.email||booking.email,type:"service_status",title:`Service ${booking.id}: ${booking.status}`,subject:`AutoCare Service Update - ${booking.id}`,html:`<p>Your service booking status is now <strong>${booking.status}</strong>${booking.mechanicName&&booking.mechanicName!=="Unassigned"?` with ${booking.mechanicName} assigned as your mechanic`:""}.</p>`,text:`Service booking ${booking.id} is now ${booking.status}${booking.mechanicName&&booking.mechanicName!=="Unassigned"?`. Assigned mechanic: ${booking.mechanicName}`:""}.`,referenceId:booking.id,dedupeKey:`service-status-${historyId}`});
+    res.json({booking:result.booking});
+}));
+app.post("/api/admin/products",authenticateToken,requireAdmin,asyncRoute(async(req,res)=>{
+    const {name,brand,model,category,price,stock,description}=req.body||{};
+    if(!name||!brand||!model||!category||!price)return res.status(400).json({error:"Name, brand, model, category, and price are required."});
+    const product=await db.createProduct({name,brand,model,category,price,stock,description});
+    res.status(201).json({product});
+}));
+
+app.post("/api/otp/send",asyncRoute(async(req,res)=>{
+    try{
+        const result=await notification.sendPhoneOtp(req.body?.phone);
+        res.json({message:"If this number is valid, an OTP request has been processed.",deliveryStatus:result.deliveryStatus,providerMessage:result.providerMessage});
+    }catch(err){res.status(400).json({error:err.message});}
+}));
+app.post("/api/otp/verify",asyncRoute(async(req,res)=>{
+    try{
+        await notification.verifyPhoneOtp(req.body?.phone,req.body?.otp);
+        const trackingToken=jwt.sign({phone:String(req.body.phone).trim(),scope:"phone_tracking"},JWT_SECRET,{expiresIn:"30m"});
+        res.json({verified:true,trackingToken});
+    }catch(err){res.status(400).json({error:err.message});}
+}));
+function authenticateTokenForScope(req,res,next) {
+    const token=(req.headers.authorization||"").startsWith("Bearer ") ? req.headers.authorization.slice(7) : null;
+    if(!token)return res.status(401).json({error:"OTP verification required to view tracking details."});
+    try{
+        const payload=jwt.verify(token,JWT_SECRET);
+        if(payload.scope!=="phone_tracking")throw new Error("Invalid tracking session.");
+        req.trackPhone=payload.phone;next();
+    }catch{return res.status(401).json({error:"Tracking session expired. Please verify OTP again."});}
+}
+app.get("/api/track/phone",authenticateTokenForScope,asyncRoute(async(req,res)=>{
+    const dbOrders=await db.getOrders(null,true);
+    const dbBookings=await db.getBookings(null,true);
+    const meta=await db.getMeta();
+    res.json({phone:req.trackPhone,orders:dbOrders.filter(o=>o.phone===req.trackPhone),bookings:dbBookings.filter(b=>b.phone===req.trackPhone),serviceStages:meta.serviceStages,orderStages:meta.orderStages});
+}));
+
+app.get("/api/notifications",authenticateToken,asyncRoute(async(req,res)=>{
+    res.json({notifications:await notification.getNotifications(req.user.id,req.user.email)});
+}));
+app.patch("/api/notifications/:id/read",authenticateToken,asyncRoute(async(req,res)=>{
+    const notificationRow=await notification.markNotificationRead(req.user.id,req.user.email,req.params.id);
+    if(!notificationRow)return res.status(404).json({error:"Notification not found."});
+    res.json({notification:notificationRow});
+}));
+
+app.get("/api/wishlist",authenticateToken,asyncRoute(async(req,res)=>res.json({wishlist:await db.getWishlist(req.user.id)})));
+app.post("/api/wishlist",authenticateToken,asyncRoute(async(req,res)=>{
+    if(!req.body?.productId)return res.status(400).json({error:"Product ID is required."});
+    const product=await db.getProductById(req.body.productId);
+    if(!product)return res.status(404).json({error:"Product not found."});
+    res.json({message:"Added to wishlist.",wishlist:await db.addWishlist(req.user.id,req.body.productId)});
+}));
+app.delete("/api/wishlist/:productId",authenticateToken,asyncRoute(async(req,res)=>res.json({wishlist:await db.removeWishlist(req.user.id,req.params.productId)})));
+
+app.get("/api/vehicles",authenticateToken,asyncRoute(async(req,res)=>res.json({vehicles:await db.getVehicles(req.user.id)})));
+app.post("/api/vehicles",authenticateToken,asyncRoute(async(req,res)=>{
+    if(!req.body?.model||!req.body?.registrationNumber)return res.status(400).json({error:"Vehicle model and registration number are required."});
+    res.status(201).json({vehicles:await db.addVehicle(req.user.id,req.body)});
+}));
+app.delete("/api/vehicles/:id",authenticateToken,asyncRoute(async(req,res)=>res.json({vehicles:await db.deleteVehicle(req.user.id,req.params.id)})));
+
+app.get("/api/addresses",authenticateToken,asyncRoute(async(req,res)=>res.json({addresses:await db.getAddresses(req.user.id)})));
+app.post("/api/addresses",authenticateToken,asyncRoute(async(req,res)=>{
+    const {fullAddress,city,pincode}=req.body||{};
+    if(!fullAddress||!city||!pincode)return res.status(400).json({error:"Full address, city, and pincode are required."});
+    res.status(201).json({address:await db.addAddress(req.user.id,{fullAddress,city,pincode})});
+}));
+
+app.use((err,req,res,next)=>{
+    if(err?.statusCode)return res.status(err.statusCode).json({error:err.message});
+    console.error("[api] request failed",{method:req.method,path:req.path,code:err?.code||"INTERNAL_ERROR"});
+    res.status(500).json({error:"Internal server error"});
 });
 
-// ── CUSTOMER NOTIFICATION HISTORY ──
-app.get("/api/notifications", authenticateToken, (req, res) => {
-    const db = ensureNotificationTables(readDb());
-    const list = db.notificationLogs.filter(n => n.userId === req.user.id || n.recipientEmail === req.user.email);
-    res.json({ notifications: list });
-});
+async function start() {
+    validateProductionConfig();
+    await initDatabase();
+    notification.startEmailWorker();
+    app.listen(PORT,()=>console.log(`AutoCare server running at http://localhost:${PORT}`));
+}
 
-app.patch("/api/notifications/:id/read", authenticateToken, (req, res) => {
-    const db = ensureNotificationTables(readDb());
-    const n = db.notificationLogs.find(x => x.id === req.params.id && (x.userId === req.user.id || x.recipientEmail === req.user.email));
-    if (!n) return res.status(404).json({ error: "Notification not found." });
-    n.isRead = true;
-    writeDb(db);
-    res.json({ notification: n });
-});
+if(require.main===module)start().catch(err=>{console.error("Failed to start AutoCare:",err.message);process.exit(1);});
 
-// ── ADMIN NOTIFICATION MANAGEMENT ──
-app.get("/api/admin/notifications", authenticateToken, requireAdmin, (req, res) => {
-    const db = ensureNotificationTables(readDb());
-    res.json({
-        emailLogs: db.notificationLogs,
-        smsOtps: db.otpVerifications.map(({ otpHash, ...rest }) => rest)
-    });
-});
-
-app.post("/api/admin/notifications/:id/retry", authenticateToken, requireAdmin, async (req, res) => {
-    const result = await deliverEmailJob(req.params.id);
-    if (!result.ok) {
-        return res.status(400).json({ error: result.error, retried: true });
-    }
-    res.json({ message: "Email retried and sent successfully.", result });
-});
-
-// ── WISHLIST (Protected) ──
-app.get("/api/wishlist", authenticateToken, (req, res) => {
-    const db = readDb();
-    if (!db.wishlists) db.wishlists = [];
-    const items = db.wishlists.filter(w => w.userId === req.user.id);
-    res.json({ wishlist: items });
-});
-
-app.post("/api/wishlist", authenticateToken, (req, res) => {
-    const { productId } = req.body || {};
-    if (!productId) return res.status(400).json({ error: "Product ID is required." });
-    const db = readDb();
-    if (!db.wishlists) db.wishlists = [];
-    const prod = db.products.find(p => p.id === productId);
-    if (!prod) return res.status(404).json({ error: "Product not found." });
-    if (!db.wishlists.some(w => w.userId === req.user.id && w.productId === productId)) {
-        db.wishlists.unshift({ id: `WL-${Date.now().toString().slice(-6)}`, userId: req.user.id, productId, name: prod.name, price: prod.price, image: prod.image, createdAt: new Date().toISOString() });
-        writeDb(db);
-    }
-    res.json({ message: "Added to wishlist.", wishlist: db.wishlists.filter(w => w.userId === req.user.id) });
-});
-
-app.listen(PORT, () => {
-    console.log(`AutoCare production server running at http://localhost:${PORT}`);
-});
+module.exports={app,start};

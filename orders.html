@@ -30,11 +30,10 @@
         document.addEventListener("DOMContentLoaded", async () => {
             AutoCare.renderHeader("orders");
             const listEl = document.getElementById("orders-list");
-            const user = AutoCare.getUser();
-            const qs = user && user.role !== "admin" && user.email ? `?email=${encodeURIComponent(user.email)}` : "";
+            const escapeHTML = AutoCare.escapeHTML.bind(AutoCare);
 
             try {
-                const { orders } = await AutoCare.api(`/api/orders${qs}`);
+                const { orders } = await AutoCare.api("/api/orders");
                 if (!orders.length) {
                     listEl.innerHTML = `<div class="ac-card"><p style="color:var(--ac-muted);">No orders found yet. <a href="./services.html" style="color:var(--ac-cyan);text-decoration:underline;">Browse Spare Parts →</a></p></div>`;
                     return;
@@ -42,23 +41,26 @@
                 listEl.innerHTML = orders.map(o => `
                     <article class="ac-card">
                         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-                            <strong style="font-size:1.05rem;color:var(--ac-cyan);">${o.id}</strong>
-                            <span class="ac-status-pill">${o.status}</span>
+                            <strong style="font-size:1.05rem;color:var(--ac-cyan);">${escapeHTML(o.id)}</strong>
+                            <span class="ac-status-pill">${escapeHTML(o.status)}</span>
                         </div>
                         <p style="font-size:13px;color:var(--ac-muted);margin-bottom:10px;">
-                            Placed on ${new Date(o.createdAt).toLocaleDateString()} • Payment: ${o.paymentMethod}
+                            Placed on ${escapeHTML(new Date(o.createdAt).toLocaleDateString())} • Payment: ${escapeHTML(o.paymentMethod)} (${escapeHTML(o.paymentStatus)})
                         </p>
                         <ul style="padding-left:18px;margin-bottom:12px;font-size:13.5px;">
-                            ${o.items.map(i => `<li>${i.name} × ${i.qty} — ₹${i.price * i.qty}</li>`).join("")}
+                            ${o.items.map(i => `<li>${escapeHTML(i.name)} × ${Number(i.qty)} — ₹${Number(i.price) * Number(i.qty)}</li>`).join("")}
                         </ul>
                         <div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--ac-border);padding-top:10px;">
-                            <span style="font-size:13px;color:var(--ac-muted);">${o.address}</span>
-                            <strong style="font-size:1.1rem;color:var(--ac-pink);">₹${o.total}</strong>
+                            <span style="font-size:13px;color:var(--ac-muted);">${escapeHTML(o.address)}</span>
+                            <strong style="font-size:1.1rem;color:var(--ac-pink);">₹${Number(o.total).toLocaleString("en-IN")}</strong>
+                        </div>
+                        <div style="margin-top:12px;text-align:right;">
+                            <a class="ac-btn ac-btn-outline" href="./track.html?id=${encodeURIComponent(o.id)}">Track Order</a>
                         </div>
                     </article>
                 `).join("");
             } catch (err) {
-                listEl.innerHTML = `<div class="ac-card">Error loading orders: ${err.message}</div>`;
+                listEl.textContent = `Error loading orders: ${err.message}`;
             }
         });
     </script>

@@ -50,6 +50,15 @@
                         <label for="filter-search">4. Search Parts</label>
                         <input id="filter-search" type="search" class="ac-input" placeholder="e.g. brake pad, chain, LED...">
                     </div>
+                    <div class="ac-form-group" style="margin-bottom:0;">
+                        <label for="filter-sort">5. Sort By</label>
+                        <select id="filter-sort" class="ac-select">
+                            <option value="newest">Newest</option>
+                            <option value="price_asc">Price: Low to High</option>
+                            <option value="price_desc">Price: High to Low</option>
+                            <option value="name_asc">Name: A to Z</option>
+                        </select>
+                    </div>
                 </div>
                 <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;align-items:center;">
                     <span style="font-size:12.5px;color:var(--ac-muted);font-weight:600;">Shop by Budget:</span>
@@ -89,6 +98,10 @@
                                 <span style="color:var(--ac-muted);">Shipping (Free over ₹999)</span>
                                 <strong id="cart-shipping">₹0</strong>
                             </div>
+                            <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
+                                <span style="color:var(--ac-muted);">GST (18%)</span>
+                                <strong id="cart-gst">₹0</strong>
+                            </div>
                             <div style="display:flex;justify-content:space-between;font-size:1.15rem;margin-top:8px;">
                                 <span>Total</span>
                                 <strong id="cart-total" style="color:var(--ac-cyan);">₹0</strong>
@@ -122,10 +135,11 @@
                             <div class="ac-form-group">
                                 <label for="co-payment">Payment Option *</label>
                                 <select id="co-payment" class="ac-select" required>
-                                    <option value="UPI">UPI (GPay / PhonePe / Paytm)</option>
-                                    <option value="Credit/Debit Card">Credit / Debit Card</option>
-                                    <option value="Cash on Delivery">Cash on Delivery (COD)</option>
+                                    <option value="COD">Cash on Delivery (COD)</option>
+                                    <option value="UPI" disabled>UPI (not available yet)</option>
+                                    <option value="Card" disabled>Credit / Debit Card (not available yet)</option>
                                 </select>
+                                <small style="color:var(--ac-muted);">Online payments will be enabled after verified payment processing is integrated.</small>
                             </div>
                             <button type="submit" class="ac-btn ac-btn-primary" style="width:100%;">Confirm &amp; Place Order</button>
                         </form>
@@ -168,6 +182,7 @@
             const modelSel = document.getElementById("filter-model");
             const catSel = document.getElementById("filter-category");
             const searchInp = document.getElementById("filter-search");
+            const sortSel = document.getElementById("filter-sort");
             const grid = document.getElementById("products-grid");
             const countEl = document.getElementById("parts-count");
             const alertEl = document.getElementById("parts-alert");
@@ -175,52 +190,75 @@
             let meta = { brands: {}, categories: [] };
             let allProducts = [];
             let activeProduct = null;
+            const escapeHTML = AutoCare.escapeHTML.bind(AutoCare);
 
             const params = new URLSearchParams(window.location.search);
             const initBrand = params.get("brand") || "";
             const initModel = params.get("model") || "";
-            const initCat = params.get("category") || "";
+            const categoryAliases = {
+                "clutch and transmission": "Clutch Parts",
+                "lights": "Lights and Indicators",
+                "air filters and spark plugs": "Filters",
+                "suspension and wheels": "Tyres and Tubes",
+                "oils and lubricants": "Lubricants",
+                "mirrors and accessories": "Mirrors",
+                "body parts": "Accessories"
+            };
+            const requestedCategory = params.get("category") || "";
+            const initCat = categoryAliases[requestedCategory.toLowerCase()] || requestedCategory;
             const initQ = params.get("q") || "";
             let activeMaxPrice = params.get("maxPrice") || "";
             let activeCombo = params.get("combo") || "";
+            let unmatchedCategoryFilter = "";
+            sortSel.value = params.get("sort") || "newest";
 
             try {
+                const sessionUser = await AutoCare.syncSession();
+                if (sessionUser) await AutoCare.loadCart();
                 meta = await AutoCare.api("/api/meta");
                 const brandNames = Array.isArray(meta.brands) ? meta.brands.map(b => b.name) : Object.keys(meta.brands);
                 brandNames.forEach(b => {
-                    brandSel.innerHTML += `<option value="${b}">${b}</option>`;
+                    brandSel.innerHTML += `<option value="${escapeHTML(b)}">${escapeHTML(b)}</option>`;
                 });
                 meta.categories.forEach(c => {
-                    catSel.innerHTML += `<option value="${c}">${c}</option>`;
+                    catSel.innerHTML += `<option value="${escapeHTML(c)}">${escapeHTML(c)}</option>`;
                 });
+                if (requestedCategory && !meta.categories.includes(initCat)) unmatchedCategoryFilter = requestedCategory;
 
                 // Render eAuto-style Brand Tabs & Model Cards
                 const tabsEl = document.getElementById("brand-tabs");
                 const modelsGridEl = document.getElementById("brand-models-grid");
                 function renderBrandModels(selectedBrand) {
                     tabsEl.innerHTML = brandNames.map(b => `
-                        <button type="button" class="ac-btn ${b === selectedBrand ? "ac-btn-primary" : "ac-btn-outline"}" style="padding:6px 14px;font-size:13px;" onclick="selectBrandTab('${b}')">${b}</button>
+                        <button type="button" data-brand-tab="${escapeHTML(b)}" class="ac-btn ${b === selectedBrand ? "ac-btn-primary" : "ac-btn-outline"}" style="padding:6px 14px;font-size:13px;">${escapeHTML(b)}</button>
                     `).join("");
                     const list = (meta.motorcycles || []).filter(m => m.brand === selectedBrand);
                     modelsGridEl.innerHTML = list.map(m => {
                         const fb = AutoCare.bikeFallbackUrl(m.brand, m.model);
                         return `
-                            <div class="ac-card" style="padding:10px;cursor:pointer;text-align:center;" onclick="selectBikeFilter('${m.brand}','${m.model}')">
-                                <img src="${m.image}" alt="${m.brand} ${m.model}" onerror="this.onerror=null;this.src='${fb}';" style="width:100%;height:96px;object-fit:cover;border-radius:8px;margin-bottom:8px;">
-                                <div style="font-weight:700;font-size:13px;">${m.model}</div>
-                                <div style="font-size:11.5px;color:var(--ac-muted);">${m.cc} cc</div>
-                            </div>
+                            <button type="button" class="ac-card bike-model-card" data-brand="${escapeHTML(m.brand)}" data-model="${escapeHTML(m.model)}" style="padding:10px;cursor:pointer;text-align:center;color:inherit;">
+                                <img src="${escapeHTML(m.image)}" alt="${escapeHTML(`${m.brand} ${m.model}`)}" onerror="this.onerror=null;this.src='${escapeHTML(fb)}';" style="width:100%;height:96px;object-fit:cover;border-radius:8px;margin-bottom:8px;">
+                                <div style="font-weight:700;font-size:13px;">${escapeHTML(m.model)}</div>
+                                <div style="font-size:11.5px;color:var(--ac-muted);">${Number(m.cc) || 0} cc</div>
+                            </button>
                         `;
                     }).join("");
                 }
-                window.selectBrandTab = (b) => renderBrandModels(b);
-                window.selectBikeFilter = (b, m) => {
+                tabsEl.addEventListener("click", event => {
+                    const button = event.target.closest("[data-brand-tab]");
+                    if (button) renderBrandModels(button.dataset.brandTab);
+                });
+                modelsGridEl.addEventListener("click", event => {
+                    const button = event.target.closest("[data-brand][data-model]");
+                    if (button) selectBikeFilter(button.dataset.brand, button.dataset.model);
+                });
+                function selectBikeFilter(b, m) {
                     brandSel.value = b;
                     populateModels();
                     modelSel.value = m;
                     loadProducts();
                     document.getElementById("products-grid").scrollIntoView({ behavior: "smooth" });
-                };
+                }
                 renderBrandModels(initBrand || brandNames[0]);
 
                 if (initBrand) brandSel.value = initBrand;
@@ -240,7 +278,7 @@
                 modelSel.innerHTML = `<option value="">All Models</option>`;
                 if (b && meta.motorcycles) {
                     meta.motorcycles.filter(m => m.brand === b).forEach(m => {
-                        modelSel.innerHTML += `<option value="${m.model}">${m.model}</option>`;
+                    modelSel.innerHTML += `<option value="${escapeHTML(m.model)}">${escapeHTML(m.model)}</option>`;
                     });
                 }
             }
@@ -249,10 +287,12 @@
                 const qs = new URLSearchParams();
                 if (brandSel.value) qs.set("brand", brandSel.value);
                 if (modelSel.value) qs.set("model", modelSel.value);
-                if (catSel.value) qs.set("category", catSel.value);
+                const category = catSel.value || unmatchedCategoryFilter;
+                if (category) qs.set("category", category);
                 if (searchInp.value.trim()) qs.set("q", searchInp.value.trim());
                 if (activeMaxPrice) qs.set("maxPrice", activeMaxPrice);
                 if (activeCombo) qs.set("combo", activeCombo);
+                if (sortSel.value) qs.set("sort", sortSel.value);
 
                 const data = await AutoCare.api(`/api/products?${qs.toString()}`);
                 allProducts = data.products;
@@ -266,27 +306,27 @@
                     return;
                 }
                 grid.innerHTML = allProducts.map(p => {
-                    const modelsText = (p.compatibleModels && p.compatibleModels.length) ? p.compatibleModels.join(", ") : "Universal";
-                    const yearText = p.yearRange || "2018–2026";
-                    const stockText = p.availability || (p.stock > 0 ? "In Stock" : "Out of Stock");
-                    const fallbackUrl = AutoCare.bikeFallbackUrl(p.brand, modelsText);
+                    const modelsText = (p.compatibleModels && p.compatibleModels.length) ? p.compatibleModels.map(escapeHTML).join(", ") : "Universal";
+                    const yearText = escapeHTML(p.yearRange || "2018–2026");
+                    const stockText = escapeHTML(p.availability || (p.stock > 0 ? "In Stock" : "Out of Stock"));
+                    const fallbackUrl = AutoCare.partFallbackUrl(p.id);
                     return `
                     <article class="ac-card" style="display:flex;flex-direction:column;justify-content:space-between;">
                         <div>
-                            <img src="${p.image}" alt="${p.name}" onerror="this.onerror=null;this.src='${fallbackUrl}';" style="width:100%;height:160px;object-fit:cover;border-radius:10px;margin-bottom:12px;">
-                            <span class="ac-status-pill" style="margin-bottom:8px;">${p.category}</span>
-                            <h3 style="font-size:1.02rem;margin-bottom:4px;">${p.name}</h3>
-                            <p style="font-size:12.5px;color:var(--ac-cyan);margin-bottom:6px;">Fits: ${p.brand} ${modelsText} (${yearText})</p>
-                            <p style="font-size:13px;color:var(--ac-muted);margin-bottom:12px;">${p.description}</p>
+                            <img src="${escapeHTML(p.image)}" alt="${escapeHTML(p.name)} product image" onerror="this.onerror=null;this.src='${escapeHTML(fallbackUrl)}';" style="width:100%;height:160px;object-fit:cover;border-radius:10px;margin-bottom:12px;">
+                            <span class="ac-status-pill" style="margin-bottom:8px;">${escapeHTML(p.category)}</span>
+                            <h3 style="font-size:1.02rem;margin-bottom:4px;">${escapeHTML(p.name)}</h3>
+                            <p style="font-size:12.5px;color:var(--ac-cyan);margin-bottom:6px;">Fits: ${escapeHTML(p.brand)} ${modelsText} (${yearText})</p>
+                            <p style="font-size:13px;color:var(--ac-muted);margin-bottom:12px;">${escapeHTML(p.description)}</p>
                         </div>
                         <div>
                             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-                                <strong style="font-size:1.15rem;color:var(--ac-pink);">₹${p.price}</strong>
+                                <strong style="font-size:1.15rem;color:var(--ac-pink);">₹${Number(p.price).toLocaleString("en-IN")}</strong>
                                 <span style="font-size:12px;color:var(--ac-success);">${stockText} (${p.stock})</span>
                             </div>
                             <div style="display:flex;gap:8px;">
-                                <a href="./product.html?id=${p.id}" class="ac-btn ac-btn-outline" style="flex:1;padding:8px;">Details</a>
-                                <button type="button" class="ac-btn ac-btn-primary" style="flex:1;padding:8px;" onclick="quickAdd('${p.id}')">Add to Cart</button>
+                                <a href="./product.html?id=${encodeURIComponent(p.id)}" class="ac-btn ac-btn-outline" style="flex:1;padding:8px;">Details</a>
+                                <button type="button" class="ac-btn ac-btn-primary" style="flex:1;padding:8px;" onclick="quickAdd('${escapeHTML(p.id)}')">Add to Cart</button>
                             </div>
                         </div>
                     </article>
@@ -299,7 +339,12 @@
                 if (!p) return;
                 activeProduct = p;
                 const modelsText = (p.compatibleModels && p.compatibleModels.length) ? p.compatibleModels.join(", ") : "Universal";
-                document.getElementById("modal-img").src = p.image;
+                const modalImage = document.getElementById("modal-img");
+                modalImage.onerror = () => {
+                    modalImage.onerror = null;
+                    modalImage.src = AutoCare.partFallbackUrl(p.id);
+                };
+                modalImage.src = p.image;
                 document.getElementById("modal-cat").textContent = p.category;
                 document.getElementById("modal-title").textContent = p.name;
                 document.getElementById("modal-bike").textContent = `Compatible with: ${p.brand} ${modelsText} (${p.yearRange || "2018–2026"})`;
@@ -311,30 +356,44 @@
                 document.getElementById("product-modal").style.display = "flex";
             };
 
-            window.quickAdd = function (id) {
+            window.quickAdd = async function (id) {
                 const p = allProducts.find(x => x.id === id);
                 if (!p) return;
-                AutoCare.addToCart(p, 1);
-                renderCart();
-                alertEl.className = "ac-alert success show";
-                alertEl.textContent = `Added "${p.name}" to your cart.`;
+                try {
+                    await AutoCare.addToCart(p, 1);
+                    renderCart();
+                    alertEl.className = "ac-alert success show";
+                    alertEl.textContent = `Added "${p.name}" to your cart.`;
+                } catch (err) {
+                    alertEl.className = "ac-alert error show";
+                    alertEl.textContent = err.message;
+                }
             };
 
             document.getElementById("modal-close").onclick = () => {
                 document.getElementById("product-modal").style.display = "none";
             };
-            document.getElementById("modal-add-btn").onclick = () => {
+            document.getElementById("modal-add-btn").onclick = async () => {
                 if (!activeProduct) return;
                 const qty = Math.max(1, Number(document.getElementById("modal-qty").value || 1));
-                AutoCare.addToCart(activeProduct, qty);
-                document.getElementById("product-modal").style.display = "none";
-                renderCart();
+                try {
+                    await AutoCare.addToCart(activeProduct, qty);
+                    document.getElementById("product-modal").style.display = "none";
+                    renderCart();
+                } catch (err) {
+                    alertEl.className = "ac-alert error show";
+                    alertEl.textContent = err.message;
+                }
             };
 
             brandSel.addEventListener("change", () => { populateModels(); loadProducts(); });
             modelSel.addEventListener("change", loadProducts);
-            catSel.addEventListener("change", loadProducts);
+            catSel.addEventListener("change", () => {
+                unmatchedCategoryFilter = "";
+                loadProducts();
+            });
             searchInp.addEventListener("input", loadProducts);
+            sortSel.addEventListener("change", loadProducts);
             document.querySelectorAll(".budget-pill").forEach(btn => {
                 btn.addEventListener("click", () => {
                     activeMaxPrice = btn.dataset.max || "";
@@ -353,8 +412,8 @@
                     list.innerHTML = cart.map((item, idx) => `
                         <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid rgba(148,163,184,0.15);">
                             <div>
-                                <strong style="font-size:14px;">${item.name}</strong>
-                                <div style="font-size:12.5px;color:var(--ac-muted);">₹${item.price} each</div>
+                                <strong style="font-size:14px;">${escapeHTML(item.name)}</strong>
+                                <div style="font-size:12.5px;color:var(--ac-muted);">₹${Number(item.price).toLocaleString("en-IN")} each</div>
                             </div>
                             <div style="display:flex;align-items:center;gap:6px;">
                                 <button type="button" class="ac-btn ac-btn-outline" style="padding:3px 9px;" onclick="updateQty(${idx}, -1)">-</button>
@@ -366,28 +425,40 @@
                     `).join("");
                 }
 
-                const subtotal = cart.reduce((s, i) => s + i.price * i.qty, 0);
+                const subtotal = cart.reduce((s, i) => s + Number(i.price) * Number(i.qty), 0);
                 const shipping = subtotal === 0 || subtotal >= 999 ? 0 : 79;
-                const total = subtotal + shipping;
+                const gst = Math.round(subtotal * 0.18);
+                const total = subtotal + shipping + gst;
                 document.getElementById("cart-subtotal").textContent = `₹${subtotal}`;
                 document.getElementById("cart-shipping").textContent = shipping === 0 ? "Free" : `₹${shipping}`;
+                document.getElementById("cart-gst").textContent = `₹${gst}`;
                 document.getElementById("cart-total").textContent = `₹${total}`;
             }
 
-            window.updateQty = function (idx, delta) {
+            window.updateQty = async function (idx, delta) {
                 const cart = AutoCare.getCart();
                 if (!cart[idx]) return;
-                cart[idx].qty += delta;
+                cart[idx].qty = Number(cart[idx].qty) + delta;
                 if (cart[idx].qty <= 0) cart.splice(idx, 1);
-                AutoCare.saveCart(cart);
-                renderCart();
+                try {
+                    await AutoCare.saveCart(cart);
+                    renderCart();
+                } catch (err) {
+                    alertEl.className = "ac-alert error show";
+                    alertEl.textContent = err.message;
+                }
             };
 
-            window.removeItem = function (idx) {
+            window.removeItem = async function (idx) {
                 const cart = AutoCare.getCart();
                 cart.splice(idx, 1);
-                AutoCare.saveCart(cart);
-                renderCart();
+                try {
+                    await AutoCare.saveCart(cart);
+                    renderCart();
+                } catch (err) {
+                    alertEl.className = "ac-alert error show";
+                    alertEl.textContent = err.message;
+                }
             };
 
             const user = AutoCare.getUser();
@@ -406,6 +477,11 @@
                     coAlert.textContent = "Your cart is empty. Please add at least one spare part.";
                     return;
                 }
+                if (!user) {
+                    coAlert.className = "ac-alert error show";
+                    coAlert.innerHTML = `Please <a href="./log.html?redirect=services.html%23cart" style="text-decoration:underline;color:#fff;">log in</a> before placing an order.`;
+                    return;
+                }
                 try {
                     const res = await AutoCare.api("/api/orders", {
                         method: "POST",
@@ -414,12 +490,12 @@
                             customerName: document.getElementById("co-name").value,
                             email: document.getElementById("co-email").value,
                             phone: document.getElementById("co-phone").value,
-                            address: document.getElementById("co-address").value,
+                            deliveryAddress: document.getElementById("co-address").value,
                             paymentMethod: document.getElementById("co-payment").value,
                             items: cart
                         })
                     });
-                    AutoCare.saveCart([]);
+                    await AutoCare.saveCart([]);
                     renderCart();
                     e.target.reset();
                     coAlert.className = "ac-alert success show";

@@ -1,0 +1,101 @@
+Spare-part image attributions
+============================
+
+Downloaded photographs are stored locally so product images do not depend on
+third-party hosts remaining available. Cropped files are identified below.
+
+File: bicycle-inner-tube.jpg
+Title: Barum bicycle inner tube.jpg
+Author: Oostblokblik
+License: CC BY-SA 4.0
+Source: https://commons.wikimedia.org/wiki/File:Barum_bicycle_inner_tube.jpg
+Note: Related inner-tube image; a motorcycle-specific tube photo was not verified.
+
+File: clutch-disc.jpg
+Title: Clutchdisc.jpg
+Author: Sonett72
+License: Public domain
+Source: https://commons.wikimedia.org/wiki/File:Clutchdisc.jpg
+Note: Generic clutch disc; not a motorcycle-specific SKU photo.
+
+File: motor-oil-bottle.jpg
+Title: LUBTROL JSE EDGE 5W-40 Motor Oil 4L Bottle.jpg
+Author: Director JSE
+License: CC BY-SA 4.0
+Source: https://commons.wikimedia.org/wiki/File:LUBTROL_JSE_EDGE_5W-40_Motor_Oil_4L_Bottle.jpg
+
+File: motorcycle-air-filter.jpg
+Title: Filtro aria a coppa.jpg
+Author: A7N8X
+License: CC BY-SA 3.0
+Source: https://commons.wikimedia.org/wiki/File:Filtro_aria_a_coppa.jpg
+
+File: motorcycle-battery.jpg
+Title: Lead-acid battery for motorcycle.jpg
+Author: Cjp24
+License: CC BY-SA 4.0
+Source: https://commons.wikimedia.org/wiki/File:Lead-acid_battery_for_motorcycle.jpg
+
+File: motorcycle-brake-pads.jpg
+Title: Old Pad
+Author: bovinity
+License: CC BY-SA 2.0
+Source: https://www.flickr.com/photos/bovinity/2013724984/
+Note: The photograph is a worn brake pad and is not a new product/SKU image.
+
+File: motorcycle-chain.jpg
+Title: Day 46 - CY365 - Geared Up
+Author: UnknownNet Photography
+License: CC BY-SA 2.0
+Source: https://www.flickr.com/photos/threar/12541129093/
+
+File: motorcycle-engine-cutaway.jpg
+Title: Cutaway of motorcycle inline-four engine
+Author: Cjp24
+License: CC BY-SA 3.0
+Source images:
+https://commons.wikimedia.org/wiki/File:Cutaway_of_motorcycle_inline-four_engine1.jpg
+https://commons.wikimedia.org/wiki/File:Cutaway_of_motorcycle_inline-four_engine2.jpg
+https://commons.wikimedia.org/wiki/File:Cutaway_of_motorcycle_inline-four_engine3.jpg
+
+File: motorcycle-fasteners.jpg
+Source: Crop from the project's existing spare.webp parts image.
+
+File: motorcycle-gear-lever.jpg
+Title: 1920 James 225 cc Model 8 two stroke motorcycle gear change lever.jpg
+Author: Yesterdays Antique Motorcycles
+License: CC BY-SA 4.0
+Source: https://commons.wikimedia.org/wiki/File:1920_James_225_cc_Model_8_two_stroke_motorcycle_gear_change_lever.jpg
+
+File: motorcycle-headlight.jpg
+Source: Crop from yamaha-r15.jpg; original attribution is in ../motorcycles/ATTRIBUTIONS.txt.
+
+File: motorcycle-mirror.png
+Title: Honda NTV650 Motorcycle (1990) Left Rearview Mirror (14584692250).png
+Author: Dennis van Zuijlekom
+License: CC BY-SA 2.0
+Source: https://commons.wikimedia.org/wiki/File:Honda_NTV650_Motorcycle_(1990)_Left_Rearview_Mirror_(14584692250).png
+
+File: motorcycle-parts-assortment.jpg
+Source: Crop from the project's existing spare.webp parts image.
+
+File: motorcycle-spark-plug-cap.jpg
+Title: new spark plugs
+Author: yoppy
+License: CC BY 2.0
+Source: https://www.flickr.com/photos/spilt-milk/187285486/
+
+File: motorcycle-spark-plug.jpg
+Title: Spark plug (AM 880915-3).jpg
+Creator: Bosch; image attribution to Auckland Museum
+License: CC BY 4.0
+Source: https://commons.wikimedia.org/wiki/File:Spark_plug_(AM_880915-3).jpg
+
+File: motorcycle-tyres.jpg
+Title: Motorcycle tyre stack.jpg
+Author: Robert
+License: CC BY 2.0
+Source: https://commons.wikimedia.org/wiki/File:Motorcycle_tyre_stack.jpg
+
+File: motorcycle-engine-component.jpg
+Source: Crop from the project's existing spare.webp parts image.

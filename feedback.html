@@ -67,7 +67,8 @@
             const listEl = document.getElementById("fb-list");
             const alertEl = document.getElementById("fb-alert");
             const user = AutoCare.getUser();
-            if (user) document.getElementById("fb-name").value = user.name || "";
+            if (user) document.getElementById("fb-name").value = user.fullName || user.name || "";
+            const escapeHTML = AutoCare.escapeHTML.bind(AutoCare);
 
             async function loadFeedback() {
                 const { feedback } = await AutoCare.api("/api/feedback");
@@ -78,11 +79,11 @@
                 listEl.innerHTML = feedback.map(f => `
                     <div style="padding:12px 0;border-bottom:1px solid rgba(148,163,184,0.16);">
                         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
-                            <strong>${f.customerName}</strong>
+                            <strong>${escapeHTML(f.customerName)}</strong>
                             <span style="color:#fbbf24;">${"★".repeat(f.rating)}${"☆".repeat(5 - f.rating)}</span>
                         </div>
-                        <div style="font-size:12px;color:var(--ac-cyan);margin-bottom:4px;">Ref: ${f.bookingId}</div>
-                        <p style="font-size:13.5px;color:#cbd5e1;">${f.comment}</p>
+                        <div style="font-size:12px;color:var(--ac-cyan);margin-bottom:4px;">Ref: ${escapeHTML(f.referenceId)}</div>
+                        <p style="font-size:13.5px;color:#cbd5e1;">${escapeHTML(f.comment)}</p>
                     </div>
                 `).join("");
             }
@@ -102,7 +103,7 @@
                         })
                     });
                     e.target.reset();
-                    if (user) document.getElementById("fb-name").value = user.name || "";
+                    if (user) document.getElementById("fb-name").value = user.fullName || user.name || "";
                     alertEl.className = "ac-alert success show";
                     alertEl.textContent = "Thank you! Your feedback has been submitted.";
                     await loadFeedback();

@@ -4,6 +4,8 @@
     const USER_KEY = "autocare_user_v2";
     const TOKEN_KEY = "autocare_token_v2";
     let currentUser = null;
+    let cartCache = null;
+    let cartLoadPromise = null;
 
     window.AutoCare = {
         getToken() {
@@ -18,6 +20,10 @@
             }
         },
         setSession(token, user) {
+            const previousEmail = this.getUser()?.email || "";
+            if (previousEmail && user?.email && previousEmail.toLowerCase() !== user.email.toLowerCase()) {
+                cartCache = null;
+            }
             currentUser = user || null;
             if (token) localStorage.setItem(TOKEN_KEY, token);
             if (user) {
@@ -33,11 +39,17 @@
                 await this.api("/api/auth/logout", { method: "POST" });
             } catch {}
             currentUser = null;
+            cartCache = null;
             localStorage.removeItem(USER_KEY);
             localStorage.removeItem(TOKEN_KEY);
             window.location.href = "./log.html";
         },
         async syncSession() {
+            if (!this.getToken() && !this.getUser()) {
+                currentUser = null;
+                this.renderAuthControls();
+                return null;
+            }
             try {
                 const { user } = await this.api("/api/auth/me");
                 currentUser = user || null;
@@ -51,6 +63,7 @@
                 return currentUser;
             } catch {
                 currentUser = null;
+                cartCache = null;
                 localStorage.removeItem(USER_KEY);
                 localStorage.removeItem(TOKEN_KEY);
                 this.renderAuthControls();
@@ -58,32 +71,100 @@
             }
         },
         getCart() {
+            let cart = cartCache;
+            if (!cart) {
+                try {
+                    cart = JSON.parse(localStorage.getItem(CART_KEY) || "[]");
+                } catch {
+                    cart = [];
+                }
+            }
+            return Array.isArray(cart) ? cart.map(item => ({ ...item })) : [];
+        },
+        async loadCart() {
+            if (cartLoadPromise) return cartLoadPromise;
+            cartLoadPromise = (async () => {
+                const user = this.getUser();
+                if (!user) {
+                    try {
+                        cartCache = JSON.parse(localStorage.getItem(CART_KEY) || "[]");
+                    } catch {
+                        cartCache = [];
+                    }
+                    this.updateCartBadges();
+                    return cartCache;
+                }
+
+                let localCart = [];
+                try {
+                    localCart = JSON.parse(localStorage.getItem(CART_KEY) || "[]");
+                } catch {
+                    localCart = [];
+                }
+                localCart = Array.isArray(localCart) ? localCart.map(item => ({ productId: item.productId, qty: Number(item.qty) })) : [];
+                const { cart: serverCart } = await this.api("/api/cart");
+                const merged = new Map(serverCart.map(item => [item.productId, Number(item.qty)]));
+                for (const item of localCart) {
+                    if (item.productId && Number.isInteger(item.qty) && item.qty > 0) {
+                        merged.set(item.productId, (merged.get(item.productId) || 0) + item.qty);
+                    }
+                }
+                cartCache = localCart.length
+                    ? (await this.api("/api/cart", {
+                        method: "PUT",
+                        body: JSON.stringify({ items: [...merged].map(([productId, qty]) => ({ productId, qty })) })
+                    })).cart
+                    : serverCart;
+                localStorage.removeItem(CART_KEY);
+                this.updateCartBadges();
+                return cartCache;
+            })();
             try {
-                return JSON.parse(localStorage.getItem(CART_KEY) || "[]");
-            } catch {
-                return [];
+                return await cartLoadPromise;
+            } finally {
+                cartLoadPromise = null;
             }
         },
-        saveCart(cart) {
-            localStorage.setItem(CART_KEY, JSON.stringify(cart));
+        async saveCart(cart) {
+            if (this.getUser()) {
+                const { cart: savedCart } = await this.api("/api/cart", {
+                    method: "PUT",
+                    body: JSON.stringify({ items: cart.map(item => ({ productId: item.productId, qty: item.qty })) })
+                });
+                cartCache = savedCart;
+                localStorage.removeItem(CART_KEY);
+            } else {
+                cartCache = cart;
+                localStorage.setItem(CART_KEY, JSON.stringify(cart));
+            }
             this.updateCartBadges();
+            return cartCache;
         },
-        addToCart(product, qty = 1) {
+        async addToCart(product, qty = 1) {
+            if (!Number.isInteger(Number(qty)) || Number(qty) < 1) {
+                throw new Error("Choose a whole-number quantity greater than zero.");
+            }
+            const stock = Number(product.stock);
+            if (!Number.isFinite(stock) || stock < 1) throw new Error("This product is out of stock.");
+            if (this.getUser() && !cartCache) await this.loadCart();
             const cart = this.getCart();
             const existing = cart.find(i => i.productId === product.id);
             if (existing) {
-                existing.qty = Math.min(product.stock, existing.qty + qty);
+                if (Number(existing.qty) + Number(qty) > stock) {
+                    throw new Error(`Only ${stock} unit(s) are currently available.`);
+                }
+                existing.qty = Number(existing.qty) + Number(qty);
             } else {
                 cart.push({
                     productId: product.id,
                     name: product.name,
                     price: Number(product.price),
                     stock: Number(product.stock),
-                    image: product.image || "spare.webp",
-                    qty: Math.min(product.stock, qty)
+                    image: product.image || this.partFallbackUrl(product.id),
+                    qty: Number(qty)
                 });
             }
-            this.saveCart(cart);
+            return this.saveCart(cart);
         },
         updateCartBadges() {
             const count = this.getCart().reduce((sum, item) => sum + Number(item.qty || 0), 0);
@@ -117,8 +198,21 @@
         bikeFallbackUrl(brand, model) {
             return `/api/bike-image/${encodeURIComponent(brand)}/${encodeURIComponent(model)}`;
         },
+        partFallbackUrl(productId) {
+            return `/api/part-image/${encodeURIComponent(productId)}`;
+        },
+        escapeHTML(value) {
+            return String(value ?? "").replace(/[&<>"']/g, character => ({
+                "&": "&amp;",
+                "<": "&lt;",
+                ">": "&gt;",
+                '"': "&quot;",
+                "'": "&#39;"
+            })[character]);
+        },
         profileDropdownHtml(user) {
-            const name = user.fullName || user.email || "Rider";
+            const name = this.escapeHTML(user.fullName || user.email || "Rider");
+            const email = this.escapeHTML(user.email || "");
             const initials = name.split(" ").map(p => p[0]).join("").slice(0, 2).toUpperCase();
             return `
                 <div class="ac-profile-wrap" style="position:relative;display:inline-block;">
@@ -129,7 +223,7 @@
                     <div id="ac-profile-menu" style="display:none;position:absolute;right:0;top:115%;min-width:220px;background:#0a102a;border:1px solid rgba(38,217,208,0.35);border-radius:12px;box-shadow:0 16px 40px rgba(0,0,0,0.6);padding:8px;z-index:200;">
                         <div style="padding:8px 10px;border-bottom:1px solid rgba(148,163,184,0.16);margin-bottom:6px;">
                             <div style="font-weight:700;font-size:13.5px;color:#fff;">${name}</div>
-                            <div style="font-size:11.5px;color:#94a3b8;">${user.email}</div>
+                            <div style="font-size:11.5px;color:#94a3b8;">${email}</div>
                         </div>
                         <a href="./profile.html" style="display:block;padding:8px 10px;border-radius:8px;font-size:13px;color:#e2e8f0;">My Profile</a>
                         <a href="./orders.html" style="display:block;padding:8px 10px;border-radius:8px;font-size:13px;color:#e2e8f0;">My Orders</a>

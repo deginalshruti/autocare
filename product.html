@@ -31,6 +31,7 @@
             const id = new URLSearchParams(window.location.search).get("id");
             const detailEl = document.getElementById("prod-detail");
             const alertEl = document.getElementById("prod-alert");
+            const escapeHTML = AutoCare.escapeHTML.bind(AutoCare);
 
             if (!id) {
                 detailEl.innerHTML = `<p>No product selected. <a href="./services.html" style="color:var(--ac-cyan);">Browse Spare Parts →</a></p>`;
@@ -39,40 +40,40 @@
 
             try {
                 const { product: p } = await AutoCare.api(`/api/products/${encodeURIComponent(id)}`);
-                const modelsText = (p.compatibleModels && p.compatibleModels.length) ? p.compatibleModels.join(", ") : "Universal";
+                const modelsText = (p.compatibleModels && p.compatibleModels.length) ? p.compatibleModels.map(escapeHTML).join(", ") : "Universal";
                 const discountPct = p.mrp && p.mrp > p.price ? Math.round(((p.mrp - p.price) / p.mrp) * 100) : 0;
-                const specsRows = Object.entries(p.specifications || {}).map(([k, v]) => `<tr><td style="color:var(--ac-muted);">${k}</td><td><strong>${v}</strong></td></tr>`).join("");
+                const productImageFallback = AutoCare.partFallbackUrl(p.id);
+                const specsRows = Object.entries(p.specifications || {}).map(([k, v]) => `<tr><td style="color:var(--ac-muted);">${escapeHTML(k)}</td><td><strong>${escapeHTML(v)}</strong></td></tr>`).join("");
 
                 detailEl.innerHTML = `
                     <div class="ac-grid-2" style="gap:28px;align-items:start;">
                         <div>
                             <div style="overflow:hidden;border-radius:14px;border:1px solid var(--ac-border);margin-bottom:12px;">
-                                <img id="main-prod-img" src="${p.image}" alt="${p.name}" style="width:100%;height:340px;object-fit:cover;transition:transform 0.3s ease;" onmouseover="this.style.transform='scale(1.06)'" onmouseout="this.style.transform='scale(1)'">
+                                <img id="main-prod-img" src="${escapeHTML(p.image)}" alt="${escapeHTML(p.name)} product image" style="width:100%;height:340px;object-fit:cover;transition:transform 0.3s ease;" onerror="this.onerror=null;this.src='${escapeHTML(productImageFallback)}';" onmouseover="this.style.transform='scale(1.06)'" onmouseout="this.style.transform='scale(1)'">
                             </div>
                             <div style="display:flex;gap:10px;">
-                                <img src="${p.image}" onclick="document.getElementById('main-prod-img').src=this.src" style="width:72px;height:54px;object-fit:cover;border-radius:8px;border:1px solid var(--ac-cyan);cursor:pointer;">
-                                <img src="${AutoCare.bikeFallbackUrl(p.brand, modelsText)}" onclick="document.getElementById('main-prod-img').src=this.src" style="width:72px;height:54px;object-fit:cover;border-radius:8px;border:1px solid var(--ac-border);cursor:pointer;">
+                                <img src="${escapeHTML(p.image)}" alt="${escapeHTML(p.name)} product image thumbnail" onerror="this.onerror=null;this.src='${escapeHTML(productImageFallback)}';" onclick="document.getElementById('main-prod-img').src=this.src" style="width:72px;height:54px;object-fit:cover;border-radius:8px;border:1px solid var(--ac-cyan);cursor:pointer;">
                             </div>
                         </div>
 
                         <div>
-                            <span class="ac-status-pill" style="margin-bottom:10px;">${p.category} • SKU: ${p.sku}</span>
-                            <h1 style="font-size:1.65rem;margin-bottom:8px;">${p.name}</h1>
+                            <span class="ac-status-pill" style="margin-bottom:10px;">${escapeHTML(p.category)} • SKU: ${escapeHTML(p.sku)}</span>
+                            <h1 style="font-size:1.65rem;margin-bottom:8px;">${escapeHTML(p.name)}</h1>
                             <p style="color:var(--ac-cyan);font-size:13.5px;margin-bottom:12px;">
-                                Brand: <strong>${p.brand}</strong> • Compatible: <strong>${p.brand} ${modelsText} (${p.yearRange || "2018–2026"})</strong>
+                                Brand: <strong>${escapeHTML(p.brand)}</strong> • Compatible: <strong>${escapeHTML(p.brand)} ${modelsText} (${escapeHTML(p.yearRange || "2018–2026")})</strong>
                             </p>
 
                             <div style="display:flex;align-items:baseline;gap:12px;margin-bottom:10px;">
-                                <strong style="font-size:1.9rem;color:var(--ac-pink);">₹${p.price}</strong>
-                                ${p.mrp ? `<span style="text-decoration:line-through;color:var(--ac-muted);">₹${p.mrp}</span>` : ""}
+                                <strong style="font-size:1.9rem;color:var(--ac-pink);">₹${Number(p.price).toLocaleString("en-IN")}</strong>
+                                ${p.mrp ? `<span style="text-decoration:line-through;color:var(--ac-muted);">₹${Number(p.mrp).toLocaleString("en-IN")}</span>` : ""}
                                 ${discountPct ? `<span class="ac-badge">${discountPct}% OFF</span>` : ""}
                             </div>
 
                             <p style="color:var(--ac-success);font-size:13.5px;font-weight:600;margin-bottom:14px;">
-                                ${p.availability || "In Stock"} (${p.stock} units available) • Free delivery over ₹999 • 7-Day Return Policy
+                                ${escapeHTML(p.availability || "In Stock")} (${Number(p.stock)} units available) • Free delivery over ₹999 • 7-Day Return Policy
                             </p>
 
-                            <p style="color:#cbd5e1;margin-bottom:18px;">${p.description}</p>
+                            <p style="color:#cbd5e1;margin-bottom:18px;">${escapeHTML(p.description)}</p>
 
                             <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:16px;">
                                 <input id="pd-qty" type="number" min="1" max="${p.stock}" value="1" class="ac-input" style="width:85px;">
@@ -87,17 +88,27 @@
                     </div>
                 `;
 
-                document.getElementById("pd-add").onclick = () => {
+                document.getElementById("pd-add").onclick = async () => {
                     const qty = Math.max(1, Number(document.getElementById("pd-qty").value || 1));
-                    AutoCare.addToCart(p, qty);
-                    alertEl.className = "ac-alert success show";
-                    alertEl.textContent = `Added ${qty} × "${p.name}" to your cart.`;
+                    try {
+                        await AutoCare.addToCart(p, qty);
+                        alertEl.className = "ac-alert success show";
+                        alertEl.textContent = `Added ${qty} × "${p.name}" to your cart.`;
+                    } catch (err) {
+                        alertEl.className = "ac-alert error show";
+                        alertEl.textContent = err.message;
+                    }
                 };
 
-                document.getElementById("pd-buy").onclick = () => {
+                document.getElementById("pd-buy").onclick = async () => {
                     const qty = Math.max(1, Number(document.getElementById("pd-qty").value || 1));
-                    AutoCare.addToCart(p, qty);
-                    window.location.href = "./services.html#cart";
+                    try {
+                        await AutoCare.addToCart(p, qty);
+                        window.location.href = "./services.html#cart";
+                    } catch (err) {
+                        alertEl.className = "ac-alert error show";
+                        alertEl.textContent = err.message;
+                    }
                 };
 
                 document.getElementById("pd-wish").onclick = async () => {
@@ -111,7 +122,8 @@
                     }
                 };
             } catch (err) {
-                detailEl.innerHTML = `<p style="color:#fca5a5;">${err.message}</p>`;
+                detailEl.textContent = err.message;
+                detailEl.style.color = "#fca5a5";
             }
         });
     </script>

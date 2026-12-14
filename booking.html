@@ -30,14 +30,19 @@
                         </div>
                         <div class="ac-form-group">
                             <label for="bk-model">2. Motorcycle Model *</label>
-                            <select id="bk-model" class="ac-select" required>
-                                <option value="">Select Model</option>
+                            <select id="bk-model" class="ac-select" required disabled>
+                                <option value="">Select a brand first</option>
                             </select>
                         </div>
                     </div>
 
                     <div class="ac-form-group">
-                        <label for="bk-service">3. Service Type *</label>
+                        <label for="bk-registration">3. Motorcycle Registration Number *</label>
+                        <input id="bk-registration" class="ac-input" required placeholder="e.g. KA 03 AB 1234">
+                    </div>
+
+                    <div class="ac-form-group">
+                        <label for="bk-service">4. Service Type *</label>
                         <select id="bk-service" class="ac-select" required>
                             <option value="">Choose Service Type</option>
                             <option value="General servicing">General servicing</option>
@@ -52,11 +57,11 @@
 
                     <div class="ac-grid-2" style="gap:14px;">
                         <div class="ac-form-group">
-                            <label for="bk-date">4. Preferred Date *</label>
+                            <label for="bk-date">5. Preferred Date *</label>
                             <input id="bk-date" type="date" class="ac-input" required>
                         </div>
                         <div class="ac-form-group">
-                            <label for="bk-slot">5. Available Time Slot *</label>
+                            <label for="bk-slot">6. Available Time Slot *</label>
                             <select id="bk-slot" class="ac-select" required>
                                 <option value="">Select Time Slot</option>
                                 <option value="09:00 AM - 11:00 AM">09:00 AM - 11:00 AM</option>
@@ -70,11 +75,11 @@
 
                     <div class="ac-grid-2" style="gap:14px;">
                         <div class="ac-form-group">
-                            <label for="bk-name">6. Full Name *</label>
+                            <label for="bk-name">7. Full Name *</label>
                             <input id="bk-name" class="ac-input" required placeholder="Your full name">
                         </div>
                         <div class="ac-form-group">
-                            <label for="bk-phone">Phone Number *</label>
+                            <label for="bk-phone">8. Phone Number *</label>
                             <input id="bk-phone" class="ac-input" required placeholder="10-digit mobile number">
                         </div>
                     </div>
@@ -82,6 +87,11 @@
                     <div class="ac-form-group">
                         <label for="bk-email">Email</label>
                         <input id="bk-email" type="email" class="ac-input" placeholder="you@example.com">
+                    </div>
+
+                    <div class="ac-form-group">
+                        <label for="bk-address">Service Address *</label>
+                        <textarea id="bk-address" class="ac-textarea" rows="2" required placeholder="House/Flat, Street, City, Pincode"></textarea>
                     </div>
 
                     <div class="ac-form-group">
@@ -110,29 +120,58 @@
 
             const user = AutoCare.getUser();
             if (user) {
-                document.getElementById("bk-name").value = user.name || "";
+                document.getElementById("bk-name").value = user.fullName || user.name || "";
                 document.getElementById("bk-email").value = user.email || "";
                 document.getElementById("bk-phone").value = user.phone || "";
             }
 
-            let meta = { brands: {} };
             try {
-                meta = await AutoCare.api("/api/meta");
-                Object.keys(meta.brands).forEach(b => {
-                    brandSel.innerHTML += `<option value="${b}">${b}</option>`;
-                });
+                const meta = await AutoCare.api("/api/meta");
+                if (!Array.isArray(meta.brands)) {
+                    throw new Error("The brand catalog response is invalid.");
+                }
+                const brandNames = [...new Set(meta.brands.map(brand => brand.name).filter(Boolean))];
+                brandNames.forEach(brand => brandSel.add(new Option(brand, brand)));
+                if (brandNames.length === 0) {
+                    brandSel.replaceChildren(new Option("No motorcycle brands available", ""));
+                }
             } catch (err) {
                 alertEl.className = "ac-alert error show";
-                alertEl.textContent = "Could not load bike brands: " + err.message;
+                alertEl.textContent = "Could not load motorcycle brands: " + err.message;
             }
 
-            brandSel.addEventListener("change", () => {
-                const b = brandSel.value;
-                modelSel.innerHTML = `<option value="">Select Model</option>`;
-                if (b && meta.brands[b]) {
-                    meta.brands[b].forEach(m => {
-                        modelSel.innerHTML += `<option value="${m}">${m}</option>`;
-                    });
+            let modelRequestId = 0;
+            brandSel.addEventListener("change", async () => {
+                const brand = brandSel.value;
+                const requestId = ++modelRequestId;
+                modelSel.value = "";
+                modelSel.disabled = true;
+                modelSel.replaceChildren(new Option(brand ? "Loading models..." : "Select a brand first", ""));
+                alertEl.className = "ac-alert";
+                alertEl.textContent = "";
+                if (!brand) return;
+
+                try {
+                    const response = await AutoCare.api(`/api/motorcycles?brand=${encodeURIComponent(brand)}`);
+                    if (requestId !== modelRequestId || brandSel.value !== brand) return;
+                    if (!Array.isArray(response.motorcycles)) {
+                        throw new Error("The motorcycle model response is invalid.");
+                    }
+                    const models = [...new Set(response.motorcycles
+                        .filter(motorcycle => motorcycle.brand === brand && motorcycle.model)
+                        .map(motorcycle => motorcycle.model))];
+                    if (models.length === 0) {
+                        modelSel.replaceChildren(new Option("No models available for this brand", ""));
+                        return;
+                    }
+                    modelSel.replaceChildren(new Option("Select Model", ""));
+                    models.forEach(model => modelSel.add(new Option(model, model)));
+                    modelSel.disabled = false;
+                } catch (err) {
+                    if (requestId !== modelRequestId || brandSel.value !== brand) return;
+                    modelSel.replaceChildren(new Option("Could not load models", ""));
+                    alertEl.className = "ac-alert error show";
+                    alertEl.textContent = "Could not load motorcycle models: " + err.message;
                 }
             });
 
@@ -142,19 +181,20 @@
                     const res = await AutoCare.api("/api/bookings", {
                         method: "POST",
                         body: JSON.stringify({
-                            userId: user ? user.id : null,
                             brand: brandSel.value,
                             model: modelSel.value,
+                            registrationNumber: document.getElementById("bk-registration").value,
                             serviceType: document.getElementById("bk-service").value,
-                            date: dateInput.value,
+                            preferredDate: dateInput.value,
                             timeSlot: document.getElementById("bk-slot").value,
                             customerName: document.getElementById("bk-name").value,
                             phone: document.getElementById("bk-phone").value,
-                            email: document.getElementById("bk-email").value,
-                            notes: document.getElementById("bk-notes").value
+                            address: document.getElementById("bk-address").value,
+                            serviceDescription: document.getElementById("bk-notes").value
                         })
                     });
                     e.target.reset();
+                    brandSel.dispatchEvent(new Event("change"));
                     alertEl.className = "ac-alert success show";
                     alertEl.innerHTML = `Booking Confirmed! Your Booking ID is <strong>${res.booking.id}</strong>. <a href="./track.html?id=${res.booking.id}" style="color:#fff;text-decoration:underline;">Track Service Progress →</a>`;
                 } catch (err) {

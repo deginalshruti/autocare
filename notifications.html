@@ -24,11 +24,16 @@
         document.addEventListener("DOMContentLoaded", async () => {
             AutoCare.renderHeader("notifications");
             const listEl = document.getElementById("notif-list");
+            const alertEl = document.getElementById("notif-alert");
+            const escapeHTML = AutoCare.escapeHTML.bind(AutoCare);
             if (!AutoCare.getToken()) {
                 listEl.innerHTML = `<p>Please <a href="./log.html" style="color:var(--ac-cyan);text-decoration:underline;">log in</a> to view your notifications.</p>`;
                 return;
             }
+            let loading = false;
             async function load() {
+                if (loading) return;
+                loading = true;
                 try {
                     const { notifications } = await AutoCare.api("/api/notifications");
                     if (!notifications.length) {
@@ -39,26 +44,35 @@
                         <div style="padding:14px 0;border-bottom:1px solid rgba(148,163,184,0.16);display:flex;justify-content:space-between;align-items:center;gap:12px;">
                             <div>
                                 <div style="display:flex;align-items:center;gap:8px;">
-                                    <strong>${n.title}</strong>
-                                    <span class="ac-status-pill">${n.status}</span>
+                                    <strong>${escapeHTML(n.title)}</strong>
+                                    <span class="ac-status-pill">${escapeHTML(n.status)}</span>
                                     ${n.isRead ? "" : `<span class="ac-badge">New</span>`}
                                 </div>
                                 <div style="font-size:12.5px;color:var(--ac-muted);margin-top:4px;">
-                                    Type: ${n.notificationType} • Ref: ${n.referenceId || "—"} • ${new Date(n.createdAt).toLocaleString()}
+                                    Type: ${escapeHTML(n.notificationType)} • Email: ${escapeHTML(n.status)} • Ref: ${escapeHTML(n.referenceId || "—")} • ${escapeHTML(new Date(n.createdAt).toLocaleString())}
                                 </div>
                             </div>
-                            ${n.isRead ? "" : `<button class="ac-btn ac-btn-outline" style="padding:5px 10px;font-size:12px;" onclick="markRead('${n.id}')">Mark Read</button>`}
+                            ${n.isRead ? "" : `<button class="ac-btn ac-btn-outline" style="padding:5px 10px;font-size:12px;" onclick="markRead('${escapeHTML(n.id)}')">Mark Read</button>`}
                         </div>
                     `).join("");
                 } catch (err) {
-                    listEl.innerHTML = `<p style="color:#fca5a5;">${err.message}</p>`;
+                    alertEl.className = "ac-alert error show";
+                    alertEl.textContent = err.message;
+                } finally {
+                    loading = false;
                 }
             }
             window.markRead = async (id) => {
-                await AutoCare.api(`/api/notifications/${id}/read`, { method: "PATCH" });
-                await load();
+                try {
+                    await AutoCare.api(`/api/notifications/${encodeURIComponent(id)}/read`, { method: "PATCH" });
+                    await load();
+                } catch (err) {
+                    alertEl.className = "ac-alert error show";
+                    alertEl.textContent = err.message;
+                }
             };
             await load();
+            setInterval(load, 30000);
         });
     </script>
 </body>
