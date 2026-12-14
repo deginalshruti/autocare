@@ -3,7 +3,7 @@ const path = require("node:path");
 
 const projectRoot = path.resolve(__dirname, "..");
 const publicRoot = path.join(projectRoot, "public");
-const frontendScripts = new Set(["app.js", "autocare.js", "data.js", "script.js"]);
+const frontendScripts = new Set(["autocare.js"]);
 const assetExtensions = new Set([".gif", ".ico", ".jpg", ".jpeg", ".png", ".svg", ".webp"]);
 
 function copyDirectory(source, destination) {
